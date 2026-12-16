@@ -3,7 +3,9 @@
 {
   "name": "Finite Feed",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
-  "postCreateCommand": "corepack enable && pnpm install --frozen-lockfile && pnpm build",
+  // No `corepack enable`: it needs root, and the image's pnpm already switches to the
+  // version pinned in package.json ("packageManager").
+  "postCreateCommand": "pnpm install --frozen-lockfile && pnpm build",
   // HOSTNAME=0.0.0.0: Codespaces sets HOSTNAME to the container's name, and the standalone
   // server binds to it, out of reach of port forwarding.
   "postAttachCommand": "if [ -f .env.local ]; then set -a; . ./.env.local; set +a; else export FEED_BACKEND=demo; fi; HOSTNAME=0.0.0.0 pnpm start:standalone",
