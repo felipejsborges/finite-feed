@@ -62,6 +62,7 @@ Server Actions accept direct POST requests, so a public deployment must be prote
 - [x] `pnpm notion:setup <page link>`: creates the database with the right schema (from `notion-schema.ts`) under a page you choose, plus a sample post
 - [x] `pnpm notion:doctor`: checks the token, the database connection and each property, reads the feed like the app does, and explains what's wrong
 - [x] Screenshots in the README (`pnpm screenshots` recaptures them)
+- [x] Try it in the browser: "Open in GitHub Codespaces" runs the demo with no install (`.devcontainer/`)
 - [x] Found on the way: `Published` is required (the feed sorts by it); the Notion API version is pinned in code; `NOTION_DATABASE_ID` accepts a whole link
 
 ## M6: Deploy

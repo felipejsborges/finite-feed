@@ -20,6 +20,15 @@ Notion web clipper, an RSS automation, or an AI agent that collects articles for
 
 > Status: early development. See [`docs/roadmap.md`](docs/roadmap.md).
 
+## Try it in your browser
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/felipejsborges/finite-feed?quickstart=1)
+
+Runs the app with sample posts (the demo backend) in a GitHub Codespace, on your account's free
+Codespaces hours. The first start builds the app, which takes a few minutes; then the app opens
+in a new tab. If it doesn't, open the **Ports** tab and click the globe next to port 3000.
+Delete the codespace at <https://github.com/codespaces> when you're done.
+
 ## Quick start (no account needed)
 
 Requires Node.js 22+ and pnpm (`corepack enable`).

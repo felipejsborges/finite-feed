@@ -1,0 +1,17 @@
+// GitHub Codespaces (or any dev container): builds the app and serves it on port 3000.
+// Without a .env.local it runs on the demo backend, so anyone can try it with no Notion account.
+{
+  "name": "Finite Feed",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "postCreateCommand": "corepack enable && pnpm install --frozen-lockfile && pnpm build",
+  // HOSTNAME=0.0.0.0: Codespaces sets HOSTNAME to the container's name, and the standalone
+  // server binds to it, out of reach of port forwarding.
+  "postAttachCommand": "if [ -f .env.local ]; then set -a; . ./.env.local; set +a; else export FEED_BACKEND=demo; fi; HOSTNAME=0.0.0.0 pnpm start:standalone",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Finite Feed", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}
