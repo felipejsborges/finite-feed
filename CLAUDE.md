@@ -46,7 +46,11 @@ one person's topics, sources, branding or deployment details in code or defaults
 - `updateTag` works only inside Server Actions. Use `revalidateTag(tag, "max")` from Route Handlers.
 - Notion API: SDK v5, API version `2025-09-03`. Queries go to **data sources** (`dataSources.query`),
   not databases; the repository resolves the data source from `NOTION_DATABASE_ID`. Rate limit is ~3 requests/second.
-- Server Actions are public POST endpoints. Validate every input; once auth exists (roadmap M4), check the session in every action.
+- Server Actions are public POST endpoints. Start every action with `if (!(await isAuthorized()))`
+  (`src/lib/auth/guard.ts`) and validate every input. `src/proxy.ts` also guards pages, but a matcher
+  change can silently skip actions, so never rely on it alone.
+- E2E runs with a password: tests start signed in (setup project). Tests of sign-in itself go in
+  `e2e/auth.spec.ts`, which starts signed out.
 - `next dev` rewrites the Next.js block in `AGENTS.md`; commit whatever it writes.
 
 ## Working on this repo

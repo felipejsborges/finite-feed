@@ -36,6 +36,9 @@ Open <http://localhost:3000>. The demo backend keeps sample posts in memory.
 | `FEED_BACKEND`       | no (`notion`)     | `notion` or `demo`                                 |
 | `NOTION_TOKEN`       | for `notion`      | Internal integration secret                        |
 | `NOTION_DATABASE_ID` | for `notion`      | ID from the database URL                           |
+| `APP_PASSWORD`       | in production     | Password to open the app; sign-in is off if unset  |
+| `SESSION_SECRET`     | with password     | 32+ random characters (`openssl rand -base64 32`)  |
+| `DISABLE_AUTH`       | no                | `true` to run without a password on a private network |
 
 ## Deploy
 
@@ -44,8 +47,8 @@ cp .env.example .env   # fill it in
 docker compose up -d --build
 ```
 
-Put it behind HTTPS. Details, a Caddy example and an important note on access protection are in
-[`docs/deployment.md`](docs/deployment.md).
+Set `APP_PASSWORD` and `SESSION_SECRET`, and put it behind HTTPS (the session cookie is
+`Secure`). Details and a Caddy example are in [`docs/deployment.md`](docs/deployment.md).
 
 ## Develop
 

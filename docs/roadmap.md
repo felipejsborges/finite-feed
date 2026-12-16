@@ -47,15 +47,15 @@ Goal: review what you liked, disliked or read, with one-tap filtering.
 - [x] Empty state per filter
 - [x] E2E: verdicts from the feed appear under the right filter; changing, undoing and moving back to the feed
 
-## M4: Access protection (required before deploying publicly)
+## M4: Access protection ✅
 
 Server Actions accept direct POST requests, so a public deployment must be protected.
 
-- [ ] `APP_PASSWORD` env var; if set, every page and action requires a session
-- [ ] `/login` page; signed, `httpOnly`, `secure` session cookie (HMAC with `SESSION_SECRET`)
-- [ ] `proxy.ts` redirects anonymous requests to `/login`; `setVerdict` also checks the session (defense in depth)
-- [ ] Rate-limit login attempts
-- [ ] Unit tests for cookie signing; E2E for the login flow
+- [x] `APP_PASSWORD` env var; if set, every page and action requires a session. Production with the Notion backend refuses to serve without it, unless `DISABLE_AUTH=true`
+- [x] `/login` page; signed, `httpOnly`, `secure` session cookie (HMAC keyed by `SESSION_SECRET` and the password, 30 days); "Sign out" in the header
+- [x] `proxy.ts` redirects anonymous page requests to `/login` (and back afterwards), answers 401 to other requests; `setVerdict` also checks the session (defense in depth)
+- [x] Rate-limit login attempts (in memory: 10 failures per IP and 100 overall per 15 minutes)
+- [x] Unit tests for cookie signing, the limiter and the env rules; E2E for sign-in, sign-out and blocked requests (the whole e2e suite now runs with a password)
 
 ## M5: Easier onboarding (optional)
 

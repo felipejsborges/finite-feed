@@ -52,3 +52,6 @@ next-env.d.ts
 # claude code personal files
 CLAUDE.local.md
 .claude/settings.local.json
+
+# playwright auth state
+/e2e/.auth/
