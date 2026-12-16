@@ -12,25 +12,30 @@ and a commit. Tick the boxes as you go.
 - [x] Vitest unit tests, Playwright smoke test on the demo backend, GitHub Actions CI
 - [x] Dockerfile (standalone output) and `compose.yaml`
 
-## M1: The feed
+## M1: The feed ✅
 
 Goal: the home page feels like a calm Instagram feed, and it ends.
 
-- [ ] `PostCard`: image (or a tasteful placeholder), source, relative date, title, summary, tags; title opens `url` in a new tab
-- [ ] Action bar: **Like**, **Dislike**, **Mark as read**, wired to `setVerdict`
-- [ ] Optimistic removal from the feed (`useOptimistic` + `useTransition`), with a toast offering **Undo** (calls `setVerdict(id, null)`)
-- [ ] A clear end state: "You're all caught up", with links to the Library
-- [ ] Mobile first: one column, large tap targets, works one-handed
-- [ ] E2E: liking a post removes it from the feed; undo brings it back
+- [x] `PostCard`: image (or a tasteful placeholder), source, date (absolute, so server and browser render the same text), title, summary, tags; title opens `url` in a new tab
+- [x] Action bar: **Like**, **Dislike**, **Mark as read**, wired to `setVerdict`
+- [x] Optimistic removal from the feed (`useOptimistic` + `useTransition`), with a toast offering **Undo** (calls `setVerdict(id, null)`)
+- [x] A clear end state: "0 left" and "You're done for now.", with links to the Library
+- [x] Mobile first: one column, large tap targets, works one-handed
+- [x] E2E: liking a post removes it from the feed; undo brings it back
 
 Skills: `frontend-design` (pick a visual direction first), `shadcn`, `vercel-react-best-practices`, `playwright-best-practices`.
+
+Design direction chosen: **Countdown**. The number of posts left is the signature element, with a
+meter that turns grey from the left. Palette: fog `#EEF1F4`, white cards, ink `#1B2430`, slate
+`#5D6876`, cobalt `#2F5BEA` reserved for the reader's actions. Type: Schibsted Grotesk for the
+interface, Literata for reading text. Tokens live in `src/app/globals.css`.
 
 ## M2: Errors and edge cases
 
 - [ ] `error.tsx` for the feed with a helpful message when Notion is misconfigured (missing env, database not shared with the integration)
-- [ ] Failed verdicts roll back the optimistic update and show an error toast
+- [x] Failed verdicts roll back the optimistic update and show an error toast (built in M1; no e2e test yet)
 - [ ] When `hasMore` is true, say so ("showing the newest 100"), or add "load more"
-- [ ] Decide on images: plain `<img>` (any host) or `next/image` with `remotePatterns`
+- [x] Images: plain `<img>` with lazy loading, so posts can link images from any host (decided in M1)
 
 ## M3: Library
 

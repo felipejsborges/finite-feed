@@ -12,6 +12,7 @@ function seed(): Post[] {
       ...base,
       id: "demo-1",
       title: "Welcome to Finite Feed",
+      imageUrl: "/demo/welcome.svg",
       summary:
         "This is demo data held in memory. Like, dislike or mark posts as read; when the feed is empty, you're done for the day.",
       source: "Finite Feed",
@@ -51,10 +52,21 @@ function byDateDesc(a: string | null, b: string | null): number {
  * State lives for the life of the server process and resets on restart.
  */
 export class DemoPostRepository implements PostRepository {
+  private posts: Post[];
+  private readonly initialPosts: Post[];
+
   constructor(
-    private readonly posts: Post[] = seed(),
+    initialPosts: Post[] = seed(),
     private readonly now: () => Date = () => new Date(),
-  ) {}
+  ) {
+    this.initialPosts = structuredClone(initialPosts);
+    this.posts = structuredClone(initialPosts);
+  }
+
+  /** Restore the initial posts and verdicts (used by e2e tests via /api/demo/reset). */
+  reset(): void {
+    this.posts = structuredClone(this.initialPosts);
+  }
 
   async listUnread(): Promise<PostList> {
     const posts = this.posts

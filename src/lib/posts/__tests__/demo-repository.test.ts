@@ -60,6 +60,14 @@ describe("DemoPostRepository", () => {
     expect((await r.listUnread()).posts).toHaveLength(2);
   });
 
+  it("reset restores the initial state", async () => {
+    const r = repo();
+    await r.setVerdict("old", "liked");
+    r.reset();
+    expect((await r.listUnread()).posts).toHaveLength(2);
+    expect((await r.listByVerdict("liked")).posts).toHaveLength(0);
+  });
+
   it("rejects unknown ids", async () => {
     await expect(repo().setVerdict("missing", "read")).rejects.toThrow("Post not found");
   });

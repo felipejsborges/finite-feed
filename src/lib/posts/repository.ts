@@ -27,3 +27,15 @@ export function getPostRepository(): PostRepository {
   globalForRepo.__finiteFeedRepository = repository;
   return repository;
 }
+
+/**
+ * Demo backend only: restore the sample posts. Returns false for other backends.
+ * Duck-typed on purpose: route handlers and pages are bundled separately, so
+ * `instanceof DemoPostRepository` fails for the instance shared through globalThis.
+ */
+export function resetDemoPosts(): boolean {
+  const repository: PostRepository & { reset?: unknown } = getPostRepository();
+  if (typeof repository.reset !== "function") return false;
+  repository.reset();
+  return true;
+}

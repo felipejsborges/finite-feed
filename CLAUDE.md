@@ -41,6 +41,8 @@ one person's topics, sources, branding or deployment details in code or defaults
 
 - Next.js 16 with Cache Components: a component that reads posts must `await connection()` first,
   inside a `<Suspense>` boundary. Otherwise Next prerenders it at build time and queries Notion during `next build`.
+- Route handlers and pages are bundled separately: module state is not shared, and `instanceof` fails
+  across them. Share instances through `globalThis` (see `repository.ts`) and duck-type them.
 - `updateTag` works only inside Server Actions. Use `revalidateTag(tag, "max")` from Route Handlers.
 - Notion API: SDK v5, API version `2025-09-03`. Queries go to **data sources** (`dataSources.query`),
   not databases; the repository resolves the data source from `NOTION_DATABASE_ID`. Rate limit is ~3 requests/second.
