@@ -1,13 +1,67 @@
-export const metadata = { title: "Library · Finite Feed" };
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { LibraryList } from "@/components/library-list";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LIBRARY_FILTERS, parseLibraryFilter } from "@/lib/posts/format";
+import { getPostsByVerdict } from "@/lib/posts/queries";
+import type { Verdict } from "@/lib/posts/types";
 
-/** Placeholder. Milestone 3 in docs/roadmap.md builds the filtered library. */
-export default function LibraryPage() {
+export const metadata = { title: "Library | Finite Feed" };
+
+export default function LibraryPage({ searchParams }: PageProps<"/library">) {
   return (
     <>
-      <h1 className="text-xl font-semibold">Library</h1>
-      <p className="mt-2 text-muted-foreground">
-        Liked, disliked and read posts will live here.
-      </p>
+      <h1 className="text-3xl font-extrabold tracking-tight">Library</h1>
+      <Suspense fallback={<LibrarySkeleton />}>
+        <LibraryData searchParams={searchParams} />
+      </Suspense>
     </>
+  );
+}
+
+async function LibraryData({ searchParams }: Pick<PageProps<"/library">, "searchParams">) {
+  await connection(); // read data at request time, never during `next build`
+  const filter = parseLibraryFilter((await searchParams).filter);
+  const { posts, hasMore } = await getPostsByVerdict(filter);
+
+  return (
+    <>
+      <FilterNav current={filter} />
+      {/* key: start a fresh list (and optimistic state) per filter */}
+      <LibraryList key={filter} filter={filter} posts={posts} hasMore={hasMore} />
+    </>
+  );
+}
+
+/** Links, not tabs: each filter is a URL you can bookmark, and it works before JavaScript loads. */
+function FilterNav({ current }: { current: Verdict }) {
+  return (
+    <nav aria-label="Filter" className="mt-4 mb-6">
+      <ul className="flex gap-1 rounded-xl bg-muted p-1">
+        {LIBRARY_FILTERS.map(({ verdict, label }) => (
+          <li key={verdict} className="flex-1">
+            <Link
+              href={`/library?filter=${verdict}`}
+              aria-current={verdict === current ? "page" : undefined}
+              className="block rounded-lg py-2.5 text-center text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function LibrarySkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading posts" className="mt-4 flex flex-col gap-4">
+      <Skeleton className="h-12 w-full rounded-xl" />
+      {[0, 1].map((key) => (
+        <Skeleton key={key} className="h-48 w-full rounded-xl" />
+      ))}
+    </div>
   );
 }

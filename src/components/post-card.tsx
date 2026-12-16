@@ -4,18 +4,23 @@ import type { Post } from "@/lib/posts/types";
 
 interface PostCardProps {
   post: Post;
+  /** "compact" (Library): no image, two-line summary. */
+  variant?: "full" | "compact";
+  /** A short line above the content, e.g. when the post got its verdict. */
+  note?: string | null;
   /** Rendered as the card's footer, e.g. the verdict buttons. */
   actions?: ReactNode;
 }
 
-export function PostCard({ post, actions }: PostCardProps) {
+export function PostCard({ post, variant = "full", note, actions }: PostCardProps) {
+  const compact = variant === "compact";
   const titleId = `post-${post.id}-title`;
   const source = sourceLabel(post);
   const date = formatPostDate(post.publishedAt);
 
   return (
     <article aria-labelledby={titleId} className="overflow-hidden rounded-xl bg-card text-card-foreground">
-      {post.imageUrl ? (
+      {post.imageUrl && !compact ? (
         // Plain <img>: posts link images from any host, which next/image would need listed one by one.
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -28,6 +33,8 @@ export function PostCard({ post, actions }: PostCardProps) {
       ) : null}
 
       <div className="flex flex-col gap-3 p-5">
+        {note ? <p className="text-sm font-medium text-primary">{note}</p> : null}
+
         {source || date ? (
           <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
             {source ? <span className="font-semibold">{source}</span> : null}
@@ -55,7 +62,11 @@ export function PostCard({ post, actions }: PostCardProps) {
         </h2>
 
         {post.summary ? (
-          <p className="font-reading text-[1.0625rem] leading-[1.65] text-pretty">{post.summary}</p>
+          <p
+            className={`font-reading text-[1.0625rem] leading-[1.65] text-pretty ${compact ? "line-clamp-2" : ""}`}
+          >
+            {post.summary}
+          </p>
         ) : null}
 
         {post.tags.length > 0 ? (

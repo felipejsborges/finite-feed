@@ -37,15 +37,15 @@ interface, Literata for reading text. Tokens live in `src/app/globals.css`.
 - [ ] When `hasMore` is true, say so ("showing the newest 100"), or add "load more"
 - [x] Images: plain `<img>` with lazy loading, so posts can link images from any host (decided in M1)
 
-## M3: Library
+## M3: Library ✅
 
 Goal: review what you liked, disliked or read, with one-tap filtering.
 
-- [ ] `/library?filter=liked|disliked|read` (default `liked`), filter as a tab bar or segmented control that updates the URL
-- [ ] Reuse `PostCard` in a compact variant; show when it was reviewed
-- [ ] Change a verdict, or send a post back to the feed
-- [ ] Empty state per filter
-- [ ] E2E: verdicts from the feed appear under the right filter
+- [x] `/library?filter=liked|disliked|read` (default `liked`; unknown values fall back to it). The filter is a row of links, so each filter is a bookmarkable URL and works before JavaScript loads
+- [x] Reuse `PostCard` in a compact variant (no image, two-line summary); show when it was reviewed
+- [x] Change a verdict, or send a post back to the feed ("Move to feed"), with Undo that restores the previous verdict
+- [x] Empty state per filter
+- [x] E2E: verdicts from the feed appear under the right filter; changing, undoing and moving back to the feed
 
 ## M4: Access protection (required before deploying publicly)
 

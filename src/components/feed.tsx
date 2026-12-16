@@ -1,31 +1,14 @@
 "use client";
 
-import { BookCheckIcon, ThumbsDownIcon, ThumbsUpIcon, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { useOptimistic, useState, useTransition } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import { Countdown } from "@/components/countdown";
 import { PostCard } from "@/components/post-card";
 import { Button } from "@/components/ui/button";
-import { setVerdict, type ActionResult } from "@/lib/posts/actions";
-import { VERDICT_COPY } from "@/lib/posts/format";
-import type { Post, Verdict } from "@/lib/posts/types";
+import { useVerdictList, VerdictBar, type Choice } from "@/components/verdict-actions";
+import type { Post } from "@/lib/posts/types";
 
-const VERDICT_BUTTONS: Array<{ verdict: Verdict; Icon: LucideIcon }> = [
-  { verdict: "liked", Icon: ThumbsUpIcon },
-  { verdict: "disliked", Icon: ThumbsDownIcon },
-  { verdict: "read", Icon: BookCheckIcon },
-];
-
-const OFFLINE_ERROR = "Couldn't reach the server. Check your connection and try again.";
-
-async function callSetVerdict(postId: string, verdict: Verdict | null): Promise<ActionResult> {
-  try {
-    return await setVerdict({ postId, verdict });
-  } catch {
-    return { ok: false, error: OFFLINE_ERROR };
-  }
-}
+const FEED_CHOICES: Choice[] = ["liked", "disliked", "read"];
 
 interface FeedProps {
   posts: Post[];
@@ -33,35 +16,10 @@ interface FeedProps {
 }
 
 export function Feed({ posts, hasMore }: FeedProps) {
-  const [, startTransition] = useTransition();
-  const [visiblePosts, hidePost] = useOptimistic(posts, (current, postId: string) =>
-    current.filter((post) => post.id !== postId),
-  );
+  const { visiblePosts, decide } = useVerdictList(posts);
   // The meter counts against the feed as it was when the page opened, growing if new posts arrive.
   const [openingCount] = useState(posts.length);
   const total = Math.max(openingCount, posts.length);
-
-  function decide(post: Post, verdict: Verdict) {
-    startTransition(async () => {
-      hidePost(post.id);
-      const result = await callSetVerdict(post.id, verdict);
-      if (!result.ok) {
-        toast.error(result.error);
-        return;
-      }
-      toast(VERDICT_COPY[verdict].done, {
-        description: post.title,
-        action: { label: "Undo", onClick: () => undo(post) },
-      });
-    });
-  }
-
-  function undo(post: Post) {
-    startTransition(async () => {
-      const result = await callSetVerdict(post.id, null);
-      if (!result.ok) toast.error(result.error);
-    });
-  }
 
   return (
     <>
@@ -76,19 +34,7 @@ export function Feed({ posts, hasMore }: FeedProps) {
               <PostCard
                 post={post}
                 actions={
-                  <div className="grid grid-cols-3 divide-x">
-                    {VERDICT_BUTTONS.map(({ verdict, Icon }) => (
-                      <Button
-                        key={verdict}
-                        variant="ghost"
-                        onClick={() => decide(post, verdict)}
-                        className="h-16 flex-col gap-1.5 rounded-none [&_svg]:text-primary"
-                      >
-                        <Icon />
-                        {VERDICT_COPY[verdict].action}
-                      </Button>
-                    ))}
-                  </div>
+                  <VerdictBar choices={FEED_CHOICES} onChoose={(choice) => decide(post, choice)} />
                 }
               />
             </li>
