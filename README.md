@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Finite Feed
 
-## Getting Started
+**A feed that ends.** Finite Feed is a small, self-hosted web app that shows content you choose,
+one card at a time, like a social media feed, except it runs out. Like it, dislike it, or mark
+it as read, and it leaves the feed. When the feed is empty, you're done.
 
-First, run the development server:
+Your content lives in **your own Notion database**. Fill it however you like: by hand, with the
+Notion web clipper, an RSS automation, or an AI agent that collects articles for you.
+
+- **Feed**: every post you haven't given a verdict yet, newest first
+- **Library**: posts you liked, disliked or read, with a one-tap filter
+- **No lock-in**: Notion is the database; the app stores nothing itself
+- **Self-hosted**: run it locally, on any VPS with Docker, or on any Node.js host
+
+> Status: early development. See [`docs/roadmap.md`](docs/roadmap.md).
+
+## Quick start (no account needed)
+
+Requires Node.js 22+ and pnpm (`corepack enable`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+FEED_BACKEND=demo pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. The demo backend keeps sample posts in memory.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Use your Notion database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Follow [`docs/notion-setup.md`](docs/notion-setup.md) to create the integration and database.
+2. `cp .env.example .env.local` and fill in `NOTION_TOKEN` and `NOTION_DATABASE_ID`.
+3. `pnpm dev`
 
-## Learn More
+| Variable             | Required          | Description                                        |
+| -------------------- | ----------------- | -------------------------------------------------- |
+| `FEED_BACKEND`       | no (`notion`)     | `notion` or `demo`                                 |
+| `NOTION_TOKEN`       | for `notion`      | Internal integration secret                        |
+| `NOTION_DATABASE_ID` | for `notion`      | ID from the database URL                           |
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cp .env.example .env   # fill it in
+docker compose up -d --build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Put it behind HTTPS. Details, a Caddy example and an important note on access protection are in
+[`docs/deployment.md`](docs/deployment.md).
 
-## Deploy on Vercel
+## Develop
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command          | What it does                                        |
+| ---------------- | --------------------------------------------------- |
+| `pnpm dev`       | Dev server                                          |
+| `pnpm check`     | Lint, typecheck and unit tests (Vitest)             |
+| `pnpm test:e2e`  | Playwright end-to-end tests on the demo backend     |
+| `pnpm build`     | Production build (then `pnpm start:standalone`)     |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4,
+shadcn/ui, Notion SDK, Vitest, Playwright.
+
+The repository ships agent context for [Claude Code](https://claude.com/claude-code):
+[`CLAUDE.md`](CLAUDE.md), path-scoped rules in `.claude/rules`, and skills in `.claude/skills`
+(pinned in `skills-lock.json`; restore or update with `npx skills install` / `npx skills update -p`).
+
+## License
+
+[MIT](LICENSE)

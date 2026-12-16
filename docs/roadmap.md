@@ -1,0 +1,73 @@
+# Roadmap
+
+Build in small, shippable milestones. Each one ends with `pnpm check` and `pnpm test:e2e` green
+and a commit. Tick the boxes as you go.
+
+## M0: Foundation ✅
+
+- [x] Next.js 16 (App Router, Cache Components), TypeScript, Tailwind 4, shadcn/ui
+- [x] Domain model and `PostRepository` port (`src/lib/posts/types.ts`)
+- [x] Notion backend (data sources API) and in-memory demo backend
+- [x] Cached reads (`getFeed`, `getPostsByVerdict`) and the `setVerdict` Server Action
+- [x] Vitest unit tests, Playwright smoke test on the demo backend, GitHub Actions CI
+- [x] Dockerfile (standalone output) and `compose.yaml`
+
+## M1: The feed
+
+Goal: the home page feels like a calm Instagram feed, and it ends.
+
+- [ ] `PostCard`: image (or a tasteful placeholder), source, relative date, title, summary, tags; title opens `url` in a new tab
+- [ ] Action bar: **Like**, **Dislike**, **Mark as read**, wired to `setVerdict`
+- [ ] Optimistic removal from the feed (`useOptimistic` + `useTransition`), with a toast offering **Undo** (calls `setVerdict(id, null)`)
+- [ ] A clear end state: "You're all caught up", with links to the Library
+- [ ] Mobile first: one column, large tap targets, works one-handed
+- [ ] E2E: liking a post removes it from the feed; undo brings it back
+
+Skills: `frontend-design` (pick a visual direction first), `shadcn`, `vercel-react-best-practices`, `playwright-best-practices`.
+
+## M2: Errors and edge cases
+
+- [ ] `error.tsx` for the feed with a helpful message when Notion is misconfigured (missing env, database not shared with the integration)
+- [ ] Failed verdicts roll back the optimistic update and show an error toast
+- [ ] When `hasMore` is true, say so ("showing the newest 100"), or add "load more"
+- [ ] Decide on images: plain `<img>` (any host) or `next/image` with `remotePatterns`
+
+## M3: Library
+
+Goal: review what you liked, disliked or read, with one-tap filtering.
+
+- [ ] `/library?filter=liked|disliked|read` (default `liked`), filter as a tab bar or segmented control that updates the URL
+- [ ] Reuse `PostCard` in a compact variant; show when it was reviewed
+- [ ] Change a verdict, or send a post back to the feed
+- [ ] Empty state per filter
+- [ ] E2E: verdicts from the feed appear under the right filter
+
+## M4: Access protection (required before deploying publicly)
+
+Server Actions accept direct POST requests, so a public deployment must be protected.
+
+- [ ] `APP_PASSWORD` env var; if set, every page and action requires a session
+- [ ] `/login` page; signed, `httpOnly`, `secure` session cookie (HMAC with `SESSION_SECRET`)
+- [ ] `proxy.ts` redirects anonymous requests to `/login`; `setVerdict` also checks the session (defense in depth)
+- [ ] Rate-limit login attempts
+- [ ] Unit tests for cookie signing; E2E for the login flow
+
+## M5: Easier onboarding (optional)
+
+- [ ] `pnpm notion:setup`: creates the database with the right schema under a page you choose (uses `NOTION_PROPERTIES`)
+- [ ] `pnpm notion:doctor`: checks the token, the database connection and the schema, and explains what's wrong
+- [ ] Screenshots in the README
+
+## M6: Deploy
+
+- [ ] Write the deployment prompt for the Hermes agent (template in `docs/deployment.md`)
+- [ ] Deploy with Docker Compose behind HTTPS on the VPS
+- [ ] Smoke test in production: open the feed, give a verdict, see it in Notion
+
+## Ideas for later
+
+- Installable PWA (manifest, icons) so it sits on the phone home screen in place of social apps
+- Keyboard shortcuts on desktop (`l` like, `d` dislike, `r` read, `u` undo)
+- A daily cap or "session length" setting
+- A small stats page about reading habits (`data-storytelling` skill)
+- Notion webhooks to refresh the cache immediately when rows change

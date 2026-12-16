@@ -1,0 +1,29 @@
+import "server-only";
+import { Client } from "@notionhq/client";
+import { getServerEnv } from "@/lib/env";
+import { DemoPostRepository } from "./demo-repository";
+import { NotionPostRepository } from "./notion-repository";
+import type { PostRepository } from "./types";
+
+// Keep one instance per server process (and across dev hot reloads),
+// so demo state and the resolved Notion data source ID persist.
+const globalForRepo = globalThis as typeof globalThis & {
+  __finiteFeedRepository?: PostRepository;
+};
+
+export function getPostRepository(): PostRepository {
+  if (globalForRepo.__finiteFeedRepository) return globalForRepo.__finiteFeedRepository;
+
+  const env = getServerEnv();
+  const repository =
+    env.FEED_BACKEND === "demo"
+      ? new DemoPostRepository()
+      : new NotionPostRepository(
+          new Client({ auth: env.NOTION_TOKEN }),
+          // getServerEnv guarantees both are set for the notion backend.
+          env.NOTION_DATABASE_ID!,
+        );
+
+  globalForRepo.__finiteFeedRepository = repository;
+  return repository;
+}

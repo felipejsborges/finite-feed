@@ -1,0 +1,11 @@
+.git
+.next
+node_modules
+.env*
+!.env.example
+playwright-report
+test-results
+coverage
+.claude
+*.md
+!README.md

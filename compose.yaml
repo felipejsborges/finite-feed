@@ -1,0 +1,11 @@
+# docker compose up -d --build
+# Reads secrets from .env (copy .env.example). The app listens on 127.0.0.1:3000;
+# put a reverse proxy with HTTPS (Caddy, Nginx, Traefik) in front of it.
+services:
+  finite-feed:
+    build: .
+    image: finite-feed:latest
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3000}:3000"
