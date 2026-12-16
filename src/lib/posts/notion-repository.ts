@@ -1,7 +1,7 @@
 import "server-only";
 import { Client, isFullDatabase, isFullPage } from "@notionhq/client";
 import { NO_DATA_SOURCE_CODE } from "./load-problem";
-import { pageToPost, verdictToProperties } from "./notion-mapper";
+import { noteToProperties, pageToPost, verdictToProperties } from "./notion-mapper";
 import {
   NOTION_PAGE_SIZE,
   NOTION_PROPERTIES as P,
@@ -76,5 +76,9 @@ export class NotionPostRepository implements PostRepository {
       page_id: postId,
       properties: verdictToProperties(verdict),
     });
+  }
+
+  async setNote(postId: string, note: string | null): Promise<void> {
+    await this.client.pages.update({ page_id: postId, properties: noteToProperties(note) });
   }
 }

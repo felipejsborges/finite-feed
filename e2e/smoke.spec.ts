@@ -1,10 +1,9 @@
 import { expect, test } from "./fixtures";
 
 test.describe("smoke (demo backend)", () => {
-  test("feed shows unread demo posts", async ({ page }) => {
+  test("feed shows the newest unread demo post", async ({ page }) => {
     await page.goto("/");
-    const posts = page.getByRole("list", { name: "Posts" });
-    await expect(posts.getByRole("article")).toHaveCount(3);
+    await expect(page.getByRole("article")).toHaveCount(1);
     await expect(page.getByRole("article", { name: "Welcome to Finite Feed" })).toBeVisible();
   });
 

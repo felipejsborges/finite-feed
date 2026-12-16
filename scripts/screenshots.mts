@@ -35,6 +35,13 @@ async function giveVerdict(page: Page, title: string, button: string) {
   await post.waitFor({ state: "detached" });
 }
 
+async function addNote(page: Page, title: string, note: string) {
+  await page.getByRole("article", { name: title }).getByRole("button", { name: "Add note" }).click();
+  await page.getByRole("textbox", { name: "Note" }).fill(note);
+  await page.getByRole("button", { name: "Save note" }).click();
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+}
+
 mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
 const page = await browser.newPage({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2 });
@@ -44,6 +51,7 @@ try {
   await shoot(page, "/", "feed");
 
   await giveVerdict(page, "Welcome to Finite Feed", "Like");
+  await addNote(page, "Connect your Notion database", "Try it with the reading list from last week");
   await giveVerdict(page, "Connect your Notion database", "Like");
   await giveVerdict(page, "Fill the feed however you like", "Mark as read");
   await shoot(page, "/", "done");

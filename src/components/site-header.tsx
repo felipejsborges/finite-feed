@@ -9,10 +9,10 @@ import { isSignedIn } from "@/lib/auth/guard";
 
 export function SiteHeader() {
   return (
-    <header className="border-b">
+    <header className="h-(--header-h) shrink-0 border-b">
       <nav
         aria-label="Main"
-        className="mx-auto flex w-full max-w-xl items-center justify-between gap-2 px-4 py-3"
+        className="mx-auto flex h-full w-full max-w-xl items-center justify-between gap-2 px-4"
       >
         <Link href="/" className="font-bold tracking-tight">
           Finite Feed

@@ -18,16 +18,16 @@ export function Countdown({ remaining, total, hasMore }: CountdownProps) {
   const done = Math.max(total - remaining, 0);
 
   return (
-    <section aria-label="Progress" className="mb-6">
+    <section aria-label="Progress" className="mb-4 shrink-0">
       <p aria-live="polite" className="flex items-baseline gap-2">
-        <span className="text-7xl leading-none font-extrabold tracking-tighter tabular-nums">
+        <span className="text-5xl leading-none font-extrabold tracking-tighter tabular-nums">
           {remainingLabel(remaining, hasMore)}
         </span>{" "}
-        <span className="text-xl font-medium text-muted-foreground">left</span>
+        <span className="text-lg font-medium text-muted-foreground">left</span>
       </p>
 
       {total > 0 ? (
-        <div aria-hidden="true" className="mt-4 flex h-1.5 gap-1">
+        <div aria-hidden="true" className="mt-3 flex h-1.5 gap-1">
           {total <= MAX_SEGMENTS ? (
             Array.from({ length: total }, (_, index) => (
               <span

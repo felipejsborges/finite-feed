@@ -12,7 +12,7 @@ export const metadata = { title: "Sign in | Finite Feed" };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <section className="mx-auto max-w-sm pt-6">
+    <section className="mx-auto w-full max-w-sm pt-6 pb-16">
       <h1 className="text-3xl font-extrabold tracking-tight">Sign in</h1>
       <p className="mt-2 font-reading text-[1.0625rem] leading-[1.65] text-muted-foreground">
         Enter the password for this feed.

@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Countdown } from "@/components/countdown";
-import { PostCard } from "@/components/post-card";
+import { FeedCard } from "@/components/feed-card";
 import { Button } from "@/components/ui/button";
-import { useVerdictList, VerdictBar, type Choice } from "@/components/verdict-actions";
+import { useVerdictList, type Choice } from "@/components/verdict-actions";
 import type { Post } from "@/lib/posts/types";
 
 const FEED_CHOICES: Choice[] = ["liked", "disliked", "read"];
@@ -21,33 +21,25 @@ export function Feed({ posts, hasMore }: FeedProps) {
   const [openingCount] = useState(posts.length);
   const total = Math.max(openingCount, posts.length);
 
+  // One post at a time: the next appears only after this one gets a verdict.
+  const current = visiblePosts[0];
+
   return (
-    <>
+    <div className="flex min-h-0 flex-1 flex-col">
       <Countdown remaining={visiblePosts.length} total={total} hasMore={hasMore} />
 
-      {visiblePosts.length === 0 ? (
-        <CaughtUp />
+      {current ? (
+        // key: a fresh card (collapsed, scrolled to the top) for every post
+        <FeedCard
+          key={current.id}
+          post={current}
+          choices={FEED_CHOICES}
+          onChoose={(choice) => decide(current, choice)}
+        />
       ) : (
-        <ol aria-label="Posts" className="flex flex-col gap-5">
-          {visiblePosts.map((post) => (
-            <li key={post.id}>
-              <PostCard
-                post={post}
-                actions={
-                  <VerdictBar choices={FEED_CHOICES} onChoose={(choice) => decide(post, choice)} />
-                }
-              />
-            </li>
-          ))}
-        </ol>
+        <CaughtUp />
       )}
-
-      {hasMore && visiblePosts.length > 0 ? (
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Showing the newest {posts.length}. Older posts appear as you clear these.
-        </p>
-      ) : null}
-    </>
+    </div>
   );
 }
 

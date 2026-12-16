@@ -26,7 +26,7 @@ one person's topics, sources, branding or deployment details in code or defaults
   (production) and `DemoPostRepository` (in memory, used by dev and e2e). `getPostRepository()` picks one from env.
 - Reads: `loadFeed()` / `loadPostsByVerdict()` in `queries.ts` wrap `'use cache'` reads (`cacheTag("posts")`).
   They never throw: on failure they return a `LoadProblem` (`load-problem.ts`) that pages show in place of posts.
-- Writes: the `setVerdict` Server Action in `actions.ts` validates input with zod, writes, then `updateTag("posts")`.
+- Writes: the `setVerdict` and `saveNote` Server Actions in `actions.ts` validate input with zod, write, then `updateTag("posts")`.
 - Notion schema (property names, status options) lives only in `notion-schema.ts`; `docs/notion-setup.md` mirrors it.
 
 ## Conventions

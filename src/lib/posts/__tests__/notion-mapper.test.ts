@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pageToPost, statusFromOption, verdictToProperties } from "../notion-mapper";
+import { noteToProperties, pageToPost, statusFromOption, toRichText, verdictToProperties } from "../notion-mapper";
 import { notionPage, richText } from "./fixtures";
 
 describe("pageToPost", () => {
@@ -15,7 +15,15 @@ describe("pageToPost", () => {
       publishedAt: "2026-12-01",
       status: "unread",
       reviewedAt: null,
+      note: null,
     });
+  });
+
+  it("reads the note, joining Notion's rich text items", () => {
+    const page = notionPage({
+      properties: { Notes: { id: "n", type: "rich_text", rich_text: [...richText("Idea: "), ...richText("try it")] } },
+    });
+    expect(pageToPost(page).note).toBe("Idea: try it");
   });
 
   it("tolerates missing and mistyped optional properties", () => {
@@ -85,5 +93,27 @@ describe("verdictToProperties", () => {
       Status: { select: null },
       "Reviewed At": { date: null },
     });
+  });
+});
+
+describe("toRichText", () => {
+  it("splits text into items of at most the chunk size", () => {
+    const items = toRichText("a".repeat(4500));
+    expect(items.map((item) => item.text.content.length)).toEqual([2000, 2000, 500]);
+    expect(items.map((item) => item.text.content).join("")).toBe("a".repeat(4500));
+  });
+
+  it("never splits an emoji between two items", () => {
+    const items = toRichText("ab😀cd", 3);
+    expect(items.map((item) => item.text.content)).toEqual(["ab", "😀c", "d"]);
+  });
+});
+
+describe("noteToProperties", () => {
+  it("writes the note, or clears it", () => {
+    expect(noteToProperties("Remember this")).toEqual({
+      Notes: { rich_text: [{ type: "text", text: { content: "Remember this" } }] },
+    });
+    expect(noteToProperties(null)).toEqual({ Notes: { rich_text: [] } });
   });
 });

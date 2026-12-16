@@ -1,5 +1,5 @@
 import type { PageObjectResponse } from "@notionhq/client";
-import { NOTION_PROPERTIES as P, NOTION_STATUS_OPTIONS } from "./notion-schema";
+import { NOTION_PROPERTIES as P, NOTION_STATUS_OPTIONS, NOTION_TEXT_CHUNK } from "./notion-schema";
 import type { Post, PostStatus, Verdict } from "./types";
 
 type PropertyValue = PageObjectResponse["properties"][string];
@@ -57,6 +57,7 @@ export function pageToPost(page: PageObjectResponse): Post {
   const published = prop(page, P.publishedAt, "date");
   const status = prop(page, P.status, "select");
   const reviewed = prop(page, P.reviewedAt, "date");
+  const notes = prop(page, P.notes, "rich_text");
 
   return {
     id: page.id,
@@ -69,6 +70,7 @@ export function pageToPost(page: PageObjectResponse): Post {
     publishedAt: published?.date?.start ?? null,
     status: statusFromOption(status?.select?.name),
     reviewedAt: reviewed?.date?.start ?? null,
+    note: emptyToNull(notes && plainText(notes.rich_text)),
   };
 }
 
@@ -78,4 +80,26 @@ export function verdictToProperties(verdict: Verdict | null, now: Date = new Dat
     [P.status]: { select: verdict ? { name: NOTION_STATUS_OPTIONS[verdict] } : null },
     [P.reviewedAt]: { date: verdict ? { start: now.toISOString() } : null },
   };
+}
+
+/**
+ * Split text into rich text items Notion accepts (at most NOTION_TEXT_CHUNK characters each),
+ * never between the two halves of a surrogate pair (e.g. an emoji).
+ */
+export function toRichText(text: string, chunkSize: number = NOTION_TEXT_CHUNK) {
+  const items: Array<{ type: "text"; text: { content: string } }> = [];
+  let start = 0;
+  while (start < text.length) {
+    let end = Math.min(start + chunkSize, text.length);
+    const last = text.charCodeAt(end - 1);
+    if (end < text.length && last >= 0xd800 && last <= 0xdbff) end -= 1;
+    items.push({ type: "text", text: { content: text.slice(start, end) } });
+    start = end;
+  }
+  return items;
+}
+
+/** The `properties` payload for `pages.update` that replaces (or clears) the note. */
+export function noteToProperties(note: string | null) {
+  return { [P.notes]: { rich_text: note ? toRichText(note) : [] } };
 }

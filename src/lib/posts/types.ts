@@ -8,6 +8,9 @@ export type Verdict = (typeof VERDICTS)[number];
 
 export type PostStatus = Verdict | "unread";
 
+/** Longest note the app accepts. */
+export const NOTE_MAX_LENGTH = 5000;
+
 export function isVerdict(value: unknown): value is Verdict {
   return typeof value === "string" && (VERDICTS as readonly string[]).includes(value);
 }
@@ -25,6 +28,8 @@ export interface Post {
   status: PostStatus;
   /** ISO 8601 date-time the verdict was given. Null while unread. */
   reviewedAt: string | null;
+  /** The reader's own note on the post: an idea, or something to consider later. */
+  note: string | null;
 }
 
 export interface PostList {
@@ -43,4 +48,6 @@ export interface PostRepository {
   listByVerdict(verdict: Verdict): Promise<PostList>;
   /** Set a verdict, or pass null to send the post back to the feed. */
   setVerdict(postId: string, verdict: Verdict | null): Promise<void>;
+  /** Replace the post's note, or pass null to clear it. */
+  setNote(postId: string, note: string | null): Promise<void>;
 }

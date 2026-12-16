@@ -13,6 +13,7 @@ const post = (id: string, publishedAt: string): Post => ({
   publishedAt,
   status: "unread",
   reviewedAt: null,
+  note: null,
 });
 
 function repo() {
@@ -66,6 +67,14 @@ describe("DemoPostRepository", () => {
     r.reset();
     expect((await r.listUnread()).posts).toHaveLength(2);
     expect((await r.listByVerdict("liked")).posts).toHaveLength(0);
+  });
+
+  it("saves and clears a note", async () => {
+    const demo = repo();
+    await demo.setNote("old", "Worth a second look");
+    expect((await demo.listUnread()).posts.find((p) => p.id === "old")?.note).toBe("Worth a second look");
+    await demo.setNote("old", null);
+    expect((await demo.listUnread()).posts.find((p) => p.id === "old")?.note).toBeNull();
   });
 
   it("rejects unknown ids", async () => {

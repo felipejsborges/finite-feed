@@ -50,6 +50,8 @@
 }
 
 :root {
+  /* The feed fills the screen below the header, so the header has a fixed height. */
+  --header-h: 3.5rem;
   /* Countdown palette: cool fog ground, white cards, navy ink, cobalt for actions. */
   --background: #eef1f4; /* fog */
   --foreground: #1b2430; /* ink */

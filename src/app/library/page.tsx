@@ -12,12 +12,12 @@ export const metadata = { title: "Library | Finite Feed" };
 
 export default function LibraryPage({ searchParams }: PageProps<"/library">) {
   return (
-    <>
+    <div className="pt-6 pb-16">
       <h1 className="text-3xl font-extrabold tracking-tight">Library</h1>
       <Suspense fallback={<LibrarySkeleton />}>
         <LibraryData searchParams={searchParams} />
       </Suspense>
-    </>
+    </div>
   );
 }
 

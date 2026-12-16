@@ -7,12 +7,13 @@ import { loadFeed } from "@/lib/posts/queries";
 
 export default function FeedPage() {
   return (
-    <>
+    // Exactly the screen below the header: one post at a time, no page scroll.
+    <div className="flex h-[calc(100dvh-var(--header-h))] flex-col pt-4 pb-4">
       <h1 className="sr-only">Feed</h1>
       <Suspense fallback={<FeedSkeleton />}>
         <FeedData />
       </Suspense>
-    </>
+    </div>
   );
 }
 
@@ -25,12 +26,10 @@ async function FeedData() {
 
 function FeedSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading posts" className="flex flex-col gap-5">
-      <Skeleton className="h-16 w-32" />
+    <div aria-busy="true" aria-label="Loading posts" className="flex min-h-0 flex-1 flex-col gap-3">
+      <Skeleton className="h-12 w-28" />
       <Skeleton className="h-1.5 w-full" />
-      {[0, 1].map((key) => (
-        <Skeleton key={key} className="h-72 w-full rounded-xl" />
-      ))}
+      <Skeleton className="mt-2 min-h-0 w-full flex-1 rounded-xl" />
     </div>
   );
 }

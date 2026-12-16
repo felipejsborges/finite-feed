@@ -64,13 +64,13 @@ test.describe("library", () => {
   });
 
   test("moves a post back to the feed", async ({ page }) => {
-    await giveVerdict(page, CONNECT, "Dislike");
+    await giveVerdict(page, WELCOME, "Dislike");
     await page.goto("/library?filter=disliked");
-    await post(page, CONNECT).getByRole("button", { name: "Move to feed" }).click();
+    await post(page, WELCOME).getByRole("button", { name: "Move to feed" }).click();
     await expect(page.getByRole("heading", { name: "No disliked posts." })).toBeVisible();
 
     await page.goto("/");
-    await expect(post(page, CONNECT)).toBeVisible();
+    await expect(post(page, WELCOME)).toBeVisible();
     await expect(page.getByRole("region", { name: "Progress" })).toHaveText("3 left");
   });
 

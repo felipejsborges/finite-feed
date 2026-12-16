@@ -6,6 +6,7 @@ function seed(): Post[] {
     imageUrl: null,
     status: "unread",
     reviewedAt: null,
+    note: null,
   } satisfies Partial<Post>;
   return [
     {
@@ -34,8 +35,14 @@ function seed(): Post[] {
       ...base,
       id: "demo-3",
       title: "Fill the feed however you like",
-      summary:
-        "Anything that writes rows to Notion can feed this app: you by hand, an RSS automation, or an AI agent.",
+      // Long on purpose: shows how a post longer than the screen reads ("Show full text").
+      summary: [
+        "Anything that writes rows to your Notion database can feed this app. Each row is one post: a title, a link to the original, a few lines of text and, if you like, an image.",
+        "By hand: paste a link and a sentence on why it matters. The Notion web clipper does the same from your browser in one click.",
+        "With an automation: Zapier, Make or n8n can turn RSS feeds, newsletters or saved links into rows. Give each one a Source so you can tell them apart on the card.",
+        "With an AI agent: ask it to collect what's worth your time on a topic each morning, summarise each piece in a paragraph or two, and add the results to the database.",
+        "However the posts arrive, the feed ends. Give each one a verdict and it moves to the Library. Add a note when a post sparks an idea or something to come back to.",
+      ].join("\n\n"),
       source: "Docs",
       tags: ["ideas"],
       publishedAt: "2026-12-14",
@@ -87,5 +94,11 @@ export class DemoPostRepository implements PostRepository {
     if (!post) throw new Error(`Post not found: ${postId}`);
     post.status = verdict ?? "unread";
     post.reviewedAt = verdict ? this.now().toISOString() : null;
+  }
+
+  async setNote(postId: string, note: string | null): Promise<void> {
+    const post = this.posts.find((candidate) => candidate.id === postId);
+    if (!post) throw new Error(`Post not found: ${postId}`);
+    post.note = note;
   }
 }

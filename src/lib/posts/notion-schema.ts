@@ -20,6 +20,7 @@ export const NOTION_PROPERTIES = {
   publishedAt: "Published", // date; the feed sorts by it, so it must exist (values may be empty)
   status: "Status", // select, options below; empty = unread
   reviewedAt: "Reviewed At", // date, set by the app
+  notes: "Notes", // rich_text, written by the app; without it, notes can't be saved
 } as const;
 
 export type NotionPropertyKey = keyof typeof NOTION_PROPERTIES;
@@ -36,6 +37,7 @@ export const NOTION_PROPERTY_TYPES: Record<NotionPropertyKey, NotionPropertyType
   publishedAt: "date",
   status: "select",
   reviewedAt: "date",
+  notes: "rich_text",
 };
 
 /** Without these the app can't work. The others may be left out: their fields stay empty. */
@@ -52,6 +54,9 @@ export const NOTION_STATUS_OPTIONS: Record<Verdict, string> = {
   disliked: "Disliked",
   read: "Read",
 };
+
+/** Notion accepts at most 2000 characters in one rich text item. */
+export const NOTION_TEXT_CHUNK = 2000;
 
 /** Notion returns at most 100 results per request. */
 export const NOTION_PAGE_SIZE = 100;

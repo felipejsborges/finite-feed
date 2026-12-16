@@ -77,4 +77,13 @@ describe("NotionPostRepository", () => {
       properties: expect.objectContaining({ Status: { select: { name: "Liked" } } }),
     });
   });
+
+  it("writes a note to the page", async () => {
+    const { client, repo } = fakeClient();
+    await repo.setNote("page-1", "An idea");
+    expect(client.pages.update).toHaveBeenCalledWith({
+      page_id: "page-1",
+      properties: { Notes: { rich_text: [{ type: "text", text: { content: "An idea" } }] } },
+    });
+  });
 });

@@ -47,6 +47,7 @@ export function notionPage(overrides: PageOverrides = {}): PageObjectResponse {
       Published: { id: "p", type: "date", date: { start: "2026-12-01", end: null, time_zone: null } },
       Status: { id: "st", type: "select", select: null },
       "Reviewed At": { id: "r", type: "date", date: null },
+      Notes: { id: "n", type: "rich_text", rich_text: [] },
       ...overrides.properties,
     },
   } as unknown as PageObjectResponse;

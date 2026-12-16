@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
  */
 export default function PageError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
-    <section aria-labelledby="page-error-title" className="pt-4">
+    <section aria-labelledby="page-error-title" className="pt-6 pb-16">
       <h1 id="page-error-title" className="text-2xl font-bold tracking-tight">
         This page didn&apos;t load
       </h1>

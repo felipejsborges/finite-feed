@@ -52,8 +52,7 @@ export function LibraryList({ filter, posts, hasMore }: LibraryListProps) {
           <li key={post.id}>
             <PostCard
               post={post}
-              variant="compact"
-              note={reviewedLabel(post)}
+              label={reviewedLabel(post)}
               actions={
                 <VerdictBar choices={choicesFor(filter)} onChoose={(choice) => decide(post, choice)} />
               }

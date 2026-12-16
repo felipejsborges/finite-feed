@@ -34,7 +34,7 @@ interface, Literata for reading text. Tokens live in `src/app/globals.css`.
 
 - [x] Feed and Library explain setup and Notion problems in place of posts (invalid env, wrong token, database not shared, missing properties, Notion down), classified on the server; `error.tsx` catches the rest
 - [x] Failed verdicts roll back the optimistic update and show an error toast (built in M1; e2e test in M2)
-- [x] When `hasMore` is true, the feed says "Showing the newest 100" (older posts arrive as you clear these; no "load more", to keep the feed finite)
+- [x] When `hasMore` is true, the countdown shows "100+" (older posts arrive as you clear these; no "load more", to keep the feed finite)
 - [x] Images: plain `<img>` with lazy loading, so posts can link images from any host (decided in M1)
 
 ## M3: Library ✅
@@ -64,6 +64,19 @@ Server Actions accept direct POST requests, so a public deployment must be prote
 - [x] Screenshots in the README (`pnpm screenshots` recaptures them)
 - [x] Try it in the browser: "Open in GitHub Codespaces" runs the demo with no install (`.devcontainer/`)
 - [x] Found on the way: `Published` is required (the feed sorts by it); the Notion API version is pinned in code; `NOTION_DATABASE_ID` accepts a whole link
+
+## Feedback round 1 ✅
+
+From trying the demo in Codespaces.
+
+- [x] One post at a time, sized to the screen (no page scroll); the next appears after a verdict
+- [x] Long text: the card shows what fits, with a fade and **Show full text**, which opens the whole text in a scrollable region inside the card (the image hides to make room). The Library clamps summaries to three lines with the same button
+- [x] Notes: an optional `Notes` text property; add, edit or remove a note from the feed or the Library (dialog; empty saves remove it). Long notes are split into 2,000-character Notion text items
+- [x] Toasts moved to the top so they don't cover the verdict buttons
+- [x] E2E: one post fits the screen; a long post reads in full; notes follow the post into the Library and can be changed and removed
+
+Migration: existing Notion databases need a **Text** property named `Notes` to save notes
+(`pnpm notion:doctor` reports it; new databases from `pnpm notion:setup` have it).
 
 ## M6: Deploy
 

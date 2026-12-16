@@ -41,6 +41,7 @@ Names and types must match exactly; they are defined in `src/lib/posts/notion-sc
 | `Published`   | Date         | yes      | Feed is sorted by this, newest first. Can be empty.         |
 | `Status`      | Select       | yes      | Options: `Liked`, `Disliked`, `Read`. Empty means unread.   |
 | `Reviewed At` | Date         | yes      | Set by the app when you give a verdict. Leave it empty.     |
+| `Notes`       | Text         | no       | Your notes on a post, written in the app. Needed to save notes. |
 
 Optional properties can be left out; the app shows nothing for them.
 
