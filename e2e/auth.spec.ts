@@ -38,4 +38,10 @@ test.describe("sign-in", () => {
     expect(page.status()).toBe(307);
     expect(page.headers()["location"]).toContain("/login?next=%2Flibrary");
   });
+
+  test("the health check needs no session and reveals nothing", async ({ request }) => {
+    const health = await request.get("/api/health", { maxRedirects: 0 });
+    expect(health.status()).toBe(200);
+    expect(await health.json()).toEqual({ status: "ok" });
+  });
 });

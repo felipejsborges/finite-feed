@@ -34,7 +34,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except build assets, the sign-in page, public demo images,
+  // Everything except build assets, the sign-in page, public demo images, the health check,
   // and the demo reset endpoint (which returns 404 outside the demo backend).
-  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|login|demo/|api/demo/reset).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|login|demo/|api/health|api/demo/reset).*)"],
 };

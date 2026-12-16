@@ -80,7 +80,9 @@ Migration: existing Notion databases need a **Text** property named `Notes` to s
 
 ## M6: Deploy
 
-- [ ] Write the deployment prompt for the Hermes agent (template in `docs/deployment.md`)
+- [x] Write the deployment prompt for an AI agent on the server (`docs/deploy-with-an-agent.md`): the human steps, a prompt that keeps secrets out of the chat, and the checks after
+- [x] `GET /api/health` (public, no Notion call) and a Docker health check
+- [x] Notion tools without Node.js on the server: `docker compose run --rm notion notion:doctor`
 - [ ] Deploy with Docker Compose behind HTTPS on the VPS
 - [ ] Smoke test in production: open the feed, give a verdict, see it in Notion
 

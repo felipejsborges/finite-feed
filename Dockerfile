@@ -3,6 +3,7 @@
 # Secrets are NOT baked in: pass NOTION_TOKEN etc. at runtime (see compose.yaml).
 
 FROM node:24-alpine AS base
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /app
 
@@ -16,6 +17,12 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 
+# Notion setup tools (`notion:setup`, `notion:doctor`) for servers without Node.js.
+# Used by the `notion` service in compose.yaml: docker compose run --rm notion notion:doctor
+FROM build AS tools
+ENTRYPOINT ["pnpm"]
+
+# The app image (the default target, so it stays last).
 FROM node:24-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \

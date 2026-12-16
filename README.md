@@ -68,6 +68,8 @@ docker compose up -d --build
 
 Set `APP_PASSWORD` and `SESSION_SECRET`, and put it behind HTTPS (the session cookie is
 `Secure`). Details and a Caddy example are in [`docs/deployment.md`](docs/deployment.md).
+If an AI agent manages your server, [`docs/deploy-with-an-agent.md`](docs/deploy-with-an-agent.md)
+has a prompt for it.
 
 ## Develop
 
