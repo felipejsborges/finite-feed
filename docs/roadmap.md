@@ -8,7 +8,7 @@ and a commit. Tick the boxes as you go.
 - [x] Next.js 16 (App Router, Cache Components), TypeScript, Tailwind 4, shadcn/ui
 - [x] Domain model and `PostRepository` port (`src/lib/posts/types.ts`)
 - [x] Notion backend (data sources API) and in-memory demo backend
-- [x] Cached reads (`getFeed`, `getPostsByVerdict`) and the `setVerdict` Server Action
+- [x] Cached reads (now `loadFeed`, `loadPostsByVerdict`) and the `setVerdict` Server Action
 - [x] Vitest unit tests, Playwright smoke test on the demo backend, GitHub Actions CI
 - [x] Dockerfile (standalone output) and `compose.yaml`
 
@@ -30,11 +30,11 @@ meter that turns grey from the left. Palette: fog `#EEF1F4`, white cards, ink `#
 `#5D6876`, cobalt `#2F5BEA` reserved for the reader's actions. Type: Schibsted Grotesk for the
 interface, Literata for reading text. Tokens live in `src/app/globals.css`.
 
-## M2: Errors and edge cases
+## M2: Errors and edge cases ✅
 
-- [ ] `error.tsx` for the feed with a helpful message when Notion is misconfigured (missing env, database not shared with the integration)
-- [x] Failed verdicts roll back the optimistic update and show an error toast (built in M1; no e2e test yet)
-- [ ] When `hasMore` is true, say so ("showing the newest 100"), or add "load more"
+- [x] Feed and Library explain setup and Notion problems in place of posts (invalid env, wrong token, database not shared, missing properties, Notion down), classified on the server; `error.tsx` catches the rest
+- [x] Failed verdicts roll back the optimistic update and show an error toast (built in M1; e2e test in M2)
+- [x] When `hasMore` is true, the feed says "Showing the newest 100" (older posts arrive as you clear these; no "load more", to keep the feed finite)
 - [x] Images: plain `<img>` with lazy loading, so posts can link images from any host (decided in M1)
 
 ## M3: Library ✅

@@ -50,3 +50,15 @@ Set `FEED_BACKEND=notion`, `NOTION_TOKEN` and `NOTION_DATABASE_ID`, then run `pn
 Anything that creates rows in the database works: adding them by hand, the Notion web clipper,
 an automation (Zapier, Make, n8n, an RSS bridge) or an AI agent that collects articles for you.
 New rows appear in the app within a few minutes (reads are cached; see `src/lib/posts/queries.ts`).
+
+## When the feed doesn't load
+
+The feed and Library say what went wrong in place of posts, and the server log has the full error.
+
+| The app says | Fix |
+| --- | --- |
+| Finish setting up the app | It lists each missing or invalid environment variable. Fix them in your env file and restart the app. |
+| Notion didn't accept the token | `NOTION_TOKEN` is wrong or the integration was deleted. Copy the secret again from step 1. |
+| Can't open your Notion database | `NOTION_DATABASE_ID` is wrong, or the database isn't shared with the integration (step 3). |
+| Your Notion database is missing expected properties | A property is missing, renamed or of another type. Compare it with the table in step 2. |
+| Notion isn't responding | Notion is down, rate-limiting, or the server can't reach `api.notion.com`. Try again later. |

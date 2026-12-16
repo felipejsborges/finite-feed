@@ -61,6 +61,18 @@ const envSchema = z
 export type ServerEnv = z.infer<typeof envSchema>;
 
 /**
+ * Thrown when env is invalid. `issues` hold only our own messages and variable
+ * names, never values, so pages can show them to explain what to fix.
+ */
+export class InvalidEnvironmentError extends Error {
+  override readonly name = "InvalidEnvironmentError";
+
+  constructor(readonly issues: string[], summary: string) {
+    super(`Invalid environment:\n${summary}`);
+  }
+}
+
+/**
  * Parse env lazily (at request time, not import time) so `next build`
  * works without secrets, e.g. inside a Docker build.
  */
@@ -69,7 +81,12 @@ export function getServerEnv(
 ): ServerEnv {
   const result = envSchema.safeParse(source);
   if (!result.success) {
-    throw new Error(`Invalid environment:\n${z.prettifyError(result.error)}`);
+    throw new InvalidEnvironmentError(
+      result.error.issues.map((issue) =>
+        issue.code === "custom" ? issue.message : `${issue.path.join(".")}: ${issue.message}`,
+      ),
+      z.prettifyError(result.error),
+    );
   }
   return result.data;
 }

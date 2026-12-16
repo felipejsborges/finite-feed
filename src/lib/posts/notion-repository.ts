@@ -1,5 +1,6 @@
 import "server-only";
 import { Client, isFullDatabase, isFullPage } from "@notionhq/client";
+import { NO_DATA_SOURCE_CODE } from "./load-problem";
 import { pageToPost, verdictToProperties } from "./notion-mapper";
 import {
   NOTION_PAGE_SIZE,
@@ -25,8 +26,11 @@ export class NotionPostRepository implements PostRepository {
       .then((db) => {
         const id = isFullDatabase(db) ? db.data_sources[0]?.id : undefined;
         if (!id) {
-          throw new Error(
-            "The Notion database has no data source, or the integration cannot see it. Share the database with your integration (••• → Connections).",
+          throw Object.assign(
+            new Error(
+              "The Notion database has no data source, or the integration cannot see it. Share the database with your integration (••• → Connections).",
+            ),
+            { code: NO_DATA_SOURCE_CODE },
           );
         }
         return id;

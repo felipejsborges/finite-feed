@@ -31,7 +31,9 @@ export function SiteHeader() {
 /** Shown only when sign-in is on and the visitor is signed in. */
 async function SignOutButton() {
   await connection(); // depends on env and cookies at request time
-  if (!(await isSignedIn())) return null;
+  // With invalid env the page explains the problem; the header just hides the button.
+  const signedIn = await isSignedIn().catch(() => false);
+  if (!signedIn) return null;
   return (
     <form action={signOut}>
       <Button type="submit" variant="ghost" size="icon" aria-label="Sign out" title="Sign out">

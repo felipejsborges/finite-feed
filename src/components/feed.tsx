@@ -41,6 +41,12 @@ export function Feed({ posts, hasMore }: FeedProps) {
           ))}
         </ol>
       )}
+
+      {hasMore && visiblePosts.length > 0 ? (
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Showing the newest {posts.length}. Older posts appear as you clear these.
+        </p>
+      ) : null}
     </>
   );
 }

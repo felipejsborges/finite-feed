@@ -1,8 +1,9 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Feed } from "@/components/feed";
+import { LoadProblemNotice } from "@/components/load-problem-notice";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getFeed } from "@/lib/posts/queries";
+import { loadFeed } from "@/lib/posts/queries";
 
 export default function FeedPage() {
   return (
@@ -17,8 +18,9 @@ export default function FeedPage() {
 
 async function FeedData() {
   await connection(); // read data at request time, never during `next build`
-  const { posts, hasMore } = await getFeed();
-  return <Feed posts={posts} hasMore={hasMore} />;
+  const feed = await loadFeed();
+  if (!feed.ok) return <LoadProblemNotice problem={feed.problem} retryHref="/" />;
+  return <Feed posts={feed.value.posts} hasMore={feed.value.hasMore} />;
 }
 
 function FeedSkeleton() {

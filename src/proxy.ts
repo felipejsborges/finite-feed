@@ -8,8 +8,15 @@ import { getAuthConfig } from "@/lib/env";
  * Server Actions also check the session themselves (src/lib/auth/guard.ts).
  */
 export function proxy(request: NextRequest) {
-  // Throws on invalid env (e.g. production without a password): fail closed with a 500.
-  const config = getAuthConfig();
+  let config;
+  try {
+    config = getAuthConfig();
+  } catch {
+    // Invalid env (e.g. production without a password). Let the page through so it can
+    // explain what to fix. Still closed: reads, Server Actions and sign-in all parse env
+    // and throw, so nothing can be read or changed until env is valid.
+    return NextResponse.next();
+  }
   if (!config) return NextResponse.next();
 
   if (verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value, config)) {

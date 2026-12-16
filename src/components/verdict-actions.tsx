@@ -17,7 +17,8 @@ import type { Post, Verdict } from "@/lib/posts/types";
 /** A verdict to give, or null to move the post back to the feed. */
 export type Choice = Verdict | null;
 
-const OFFLINE_ERROR = "Couldn't reach the server. Check your connection and try again.";
+// Also shown when the session has ended (the proxy answers 401): reloading leads to sign-in.
+const SAVE_FAILED = "Couldn't save. Check your connection, then reload the page.";
 
 const CHOICES: Record<Verdict | "feed", { Icon: LucideIcon; action: string; done: string }> = {
   liked: { Icon: ThumbsUpIcon, ...VERDICT_COPY.liked },
@@ -32,7 +33,7 @@ async function save(postId: string, verdict: Choice): Promise<ActionResult> {
   try {
     return await setVerdict({ postId, verdict });
   } catch {
-    return { ok: false, error: OFFLINE_ERROR };
+    return { ok: false, error: SAVE_FAILED };
   }
 }
 

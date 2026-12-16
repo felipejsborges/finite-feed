@@ -1,5 +1,6 @@
 import type { Client } from "@notionhq/client";
 import { describe, expect, it, vi } from "vitest";
+import { NO_DATA_SOURCE_CODE } from "../load-problem";
 import { NotionPostRepository } from "../notion-repository";
 import { notionPage } from "./fixtures";
 
@@ -62,7 +63,10 @@ describe("NotionPostRepository", () => {
   it("explains a missing data source", async () => {
     const { client, repo } = fakeClient();
     client.databases.retrieve.mockResolvedValueOnce({ object: "database", id: "db-1", title: [], data_sources: [] });
-    await expect(repo.listUnread()).rejects.toThrow(/Share the database with your integration/);
+    await expect(repo.listUnread()).rejects.toMatchObject({
+      code: NO_DATA_SOURCE_CODE,
+      message: expect.stringMatching(/Share the database with your integration/),
+    });
   });
 
   it("writes a verdict to the page", async () => {

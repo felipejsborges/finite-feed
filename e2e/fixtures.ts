@@ -1,6 +1,12 @@
 import { test as base, expect } from "@playwright/test";
 
-export const test = base.extend<{ resetDemo: void; failOnConsoleErrors: void }>({
+export const test = base.extend<{
+  resetDemo: void;
+  failOnConsoleErrors: void;
+  allowedConsoleErrors: RegExp[];
+}>({
+  /** Console errors a test expects, e.g. a request it aborts on purpose: `test.use({ allowedConsoleErrors: [...] })`. */
+  allowedConsoleErrors: [[], { option: true }],
   /** Every test starts from the demo backend's sample posts, with no verdicts. */
   resetDemo: [
     async ({ request }, use) => {
@@ -12,14 +18,15 @@ export const test = base.extend<{ resetDemo: void; failOnConsoleErrors: void }>(
   ],
   /** Hydration mismatches and runtime errors only show in the browser console: fail on them. */
   failOnConsoleErrors: [
-    async ({ page }, use) => {
+    async ({ page, allowedConsoleErrors }, use) => {
       const errors: string[] = [];
       page.on("console", (message) => {
         if (message.type() === "error") errors.push(message.text());
       });
       page.on("pageerror", (error) => errors.push(error.message));
       await use();
-      expect(errors, "browser console errors").toEqual([]);
+      const unexpected = errors.filter((text) => !allowedConsoleErrors.some((allowed) => allowed.test(text)));
+      expect(unexpected, "browser console errors").toEqual([]);
     },
     { auto: true },
   ],

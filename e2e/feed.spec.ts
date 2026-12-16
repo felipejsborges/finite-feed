@@ -52,3 +52,21 @@ test.describe("feed", () => {
     );
   });
 });
+
+test.describe("feed when saving fails", () => {
+  test.use({ allowedConsoleErrors: [/Failed to load resource/] });
+
+  test("the post comes back and an error explains what to do", async ({ page }) => {
+    await page.goto("/");
+    // Server Actions are POSTs to the page with a Next-Action header: cut them off.
+    await page.route("/", (route) =>
+      route.request().method() === "POST" ? route.abort("internetdisconnected") : route.continue(),
+    );
+
+    await post(page, "Welcome to Finite Feed").getByRole("button", { name: "Like", exact: true }).click();
+
+    await expect(page.getByText("Couldn't save. Check your connection, then reload the page.")).toBeVisible();
+    await expect(post(page, "Welcome to Finite Feed")).toBeVisible();
+    await expect(progress(page)).toHaveText("3 left");
+  });
+});

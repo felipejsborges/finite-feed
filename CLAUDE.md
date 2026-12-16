@@ -22,7 +22,8 @@ one person's topics, sources, branding or deployment details in code or defaults
 
 - Storage port: `PostRepository` in `src/lib/posts/types.ts`. Backends: `NotionPostRepository`
   (production) and `DemoPostRepository` (in memory, used by dev and e2e). `getPostRepository()` picks one from env.
-- Reads: `getFeed()` / `getPostsByVerdict()` in `queries.ts` are `'use cache'` with `cacheTag("posts")`.
+- Reads: `loadFeed()` / `loadPostsByVerdict()` in `queries.ts` wrap `'use cache'` reads (`cacheTag("posts")`).
+  They never throw: on failure they return a `LoadProblem` (`load-problem.ts`) that pages show in place of posts.
 - Writes: the `setVerdict` Server Action in `actions.ts` validates input with zod, writes, then `updateTag("posts")`.
 - Notion schema (property names, status options) lives only in `notion-schema.ts`; `docs/notion-setup.md` mirrors it.
 
@@ -41,6 +42,8 @@ one person's topics, sources, branding or deployment details in code or defaults
 
 - Next.js 16 with Cache Components: a component that reads posts must `await connection()` first,
   inside a `<Suspense>` boundary. Otherwise Next prerenders it at build time and queries Notion during `next build`.
+- An error thrown inside a `'use cache'` function reaches its caller redacted (a digest, no `code`),
+  even on the server. Classify errors outside the cache (see `loadOrExplain` in `queries.ts`).
 - Route handlers and pages are bundled separately: module state is not shared, and `instanceof` fails
   across them. Share instances through `globalThis` (see `repository.ts`) and duck-type them.
 - `updateTag` works only inside Server Actions. Use `revalidateTag(tag, "max")` from Route Handlers.

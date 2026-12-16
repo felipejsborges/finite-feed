@@ -2,9 +2,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { LibraryList } from "@/components/library-list";
+import { LoadProblemNotice } from "@/components/load-problem-notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LIBRARY_FILTERS, parseLibraryFilter } from "@/lib/posts/format";
-import { getPostsByVerdict } from "@/lib/posts/queries";
+import { loadPostsByVerdict } from "@/lib/posts/queries";
 import type { Verdict } from "@/lib/posts/types";
 
 export const metadata = { title: "Library | Finite Feed" };
@@ -23,13 +24,17 @@ export default function LibraryPage({ searchParams }: PageProps<"/library">) {
 async function LibraryData({ searchParams }: Pick<PageProps<"/library">, "searchParams">) {
   await connection(); // read data at request time, never during `next build`
   const filter = parseLibraryFilter((await searchParams).filter);
-  const { posts, hasMore } = await getPostsByVerdict(filter);
+  const list = await loadPostsByVerdict(filter);
 
   return (
     <>
       <FilterNav current={filter} />
-      {/* key: start a fresh list (and optimistic state) per filter */}
-      <LibraryList key={filter} filter={filter} posts={posts} hasMore={hasMore} />
+      {list.ok ? (
+        // key: start a fresh list (and optimistic state) per filter
+        <LibraryList key={filter} filter={filter} posts={list.value.posts} hasMore={list.value.hasMore} />
+      ) : (
+        <LoadProblemNotice problem={list.problem} retryHref={`/library?filter=${filter}`} />
+      )}
     </>
   );
 }
