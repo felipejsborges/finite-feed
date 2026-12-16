@@ -8,6 +8,23 @@ Finite Feed reads and writes one Notion database. You need a free Notion account
 2. Give it **Read content** and **Update content** capabilities. It needs no user information.
 3. Copy the **Internal Integration Secret**. This is `NOTION_TOKEN`.
 
+## Shortcut: steps 2 to 4 with one command
+
+If you have the repository and ran `pnpm install`, the app can create the database for you.
+
+1. In the integration's settings, also give it **Insert content**.
+2. Put the token in `.env.local`: `NOTION_TOKEN=...`
+3. In Notion, choose the page that should hold the feed (or create one), click **•••** →
+   **Connections**, and add your integration.
+4. Run, with that page's link:
+
+   ```bash
+   pnpm notion:setup "https://www.notion.so/your-workspace/Your-Page-..."
+   ```
+
+   It creates a "Feed" database (rename it with `--title`) with one sample post, and prints the
+   `NOTION_DATABASE_ID=...` line to add to `.env.local`. Then go to step 5.
+
 ## 2. Create the database
 
 Create a full-page database (any name, e.g. "Feed") with these properties.
@@ -21,7 +38,7 @@ Names and types must match exactly; they are defined in `src/lib/posts/notion-sc
 | `Source`      | Select       | no       | e.g. the blog or newsletter name.                           |
 | `Tags`        | Multi-select | no       |                                                             |
 | `Image`       | URL          | no       | Card image. If empty, the page cover is used.               |
-| `Published`   | Date         | no       | Feed is sorted by this, newest first.                       |
+| `Published`   | Date         | yes      | Feed is sorted by this, newest first. Can be empty.         |
 | `Status`      | Select       | yes      | Options: `Liked`, `Disliked`, `Read`. Empty means unread.   |
 | `Reviewed At` | Date         | yes      | Set by the app when you give a verdict. Leave it empty.     |
 
@@ -35,7 +52,8 @@ Without this step the API answers "object not found".
 ## 4. Copy the database ID
 
 From the database URL `https://www.notion.so/<workspace>/<DATABASE_ID>?v=<view>`, copy the
-32-character `DATABASE_ID` (before `?v=`). This is `NOTION_DATABASE_ID`.
+32-character `DATABASE_ID` (before `?v=`). This is `NOTION_DATABASE_ID`. Pasting the whole
+link works too: the app reads the ID from it.
 
 ## 5. Configure the app
 
@@ -43,7 +61,12 @@ From the database URL `https://www.notion.so/<workspace>/<DATABASE_ID>?v=<view>`
 cp .env.example .env.local   # for `pnpm dev`; use .env for docker compose
 ```
 
-Set `FEED_BACKEND=notion`, `NOTION_TOKEN` and `NOTION_DATABASE_ID`, then run `pnpm dev`.
+Set `FEED_BACKEND=notion`, `NOTION_TOKEN` and `NOTION_DATABASE_ID`. Check the setup, then start the app:
+
+```bash
+pnpm notion:doctor   # checks the token, the connection and every property, and says what to fix
+pnpm dev
+```
 
 ## Filling the feed
 
@@ -54,6 +77,7 @@ New rows appear in the app within a few minutes (reads are cached; see `src/lib/
 ## When the feed doesn't load
 
 The feed and Library say what went wrong in place of posts, and the server log has the full error.
+`pnpm notion:doctor` gives the same answers, plus a check of each property.
 
 | The app says | Fix |
 | --- | --- |

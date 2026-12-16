@@ -4,6 +4,12 @@
 one card at a time, like a social media feed, except it runs out. Like it, dislike it, or mark
 it as read, and it leaves the feed. When the feed is empty, you're done.
 
+<p align="center">
+  <img src="docs/images/feed.png" width="260" alt="The feed: a large count of posts left, a segmented meter, and a post card with Like, Dislike and Mark as read buttons">
+  <img src="docs/images/done.png" width="260" alt="The end of the feed: 0 left, and the message You're done for now.">
+  <img src="docs/images/library.png" width="260" alt="The Library filtered to liked posts, with Liked, Disliked and Read tabs">
+</p>
+
 Your content lives in **your own Notion database**. Fill it however you like: by hand, with the
 Notion web clipper, an RSS automation, or an AI agent that collects articles for you.
 
@@ -27,9 +33,11 @@ Open <http://localhost:3000>. The demo backend keeps sample posts in memory.
 
 ## Use your Notion database
 
-1. Follow [`docs/notion-setup.md`](docs/notion-setup.md) to create the integration and database.
+1. Follow [`docs/notion-setup.md`](docs/notion-setup.md) to create the integration and the
+   database (or let `pnpm notion:setup <page link>` create the database).
 2. `cp .env.example .env.local` and fill in `NOTION_TOKEN` and `NOTION_DATABASE_ID`.
-3. `pnpm dev`
+3. `pnpm notion:doctor` checks the setup and says what to fix.
+4. `pnpm dev`
 
 | Variable             | Required          | Description                                        |
 | -------------------- | ----------------- | -------------------------------------------------- |
@@ -58,6 +66,9 @@ Set `APP_PASSWORD` and `SESSION_SECRET`, and put it behind HTTPS (the session co
 | `pnpm check`     | Lint, typecheck and unit tests (Vitest)             |
 | `pnpm test:e2e`  | Playwright end-to-end tests on the demo backend     |
 | `pnpm build`     | Production build (then `pnpm start:standalone`)     |
+| `pnpm notion:doctor` | Check the Notion token, database and properties |
+| `pnpm notion:setup <page link>` | Create the Notion database under a page |
+| `pnpm screenshots` | Recapture the README screenshots (with `FEED_BACKEND=demo pnpm dev` running) |
 
 Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4,
 shadcn/ui, Notion SDK, Vitest, Playwright.

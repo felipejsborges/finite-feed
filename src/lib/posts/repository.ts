@@ -3,6 +3,7 @@ import { Client } from "@notionhq/client";
 import { getServerEnv } from "@/lib/env";
 import { DemoPostRepository } from "./demo-repository";
 import { NotionPostRepository } from "./notion-repository";
+import { NOTION_API_VERSION } from "./notion-schema";
 import type { PostRepository } from "./types";
 
 // Keep one instance per server process (and across dev hot reloads),
@@ -19,7 +20,7 @@ export function getPostRepository(): PostRepository {
     env.FEED_BACKEND === "demo"
       ? new DemoPostRepository()
       : new NotionPostRepository(
-          new Client({ auth: env.NOTION_TOKEN }),
+          new Client({ auth: env.NOTION_TOKEN, notionVersion: NOTION_API_VERSION }),
           // getServerEnv guarantees both are set for the notion backend.
           env.NOTION_DATABASE_ID!,
         );

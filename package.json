@@ -12,7 +12,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "notion:setup": "node --conditions=react-server --import tsx scripts/notion-setup.mts",
+    "notion:doctor": "node --conditions=react-server --import tsx scripts/notion-doctor.mts",
+    "screenshots": "node --import tsx scripts/screenshots.mts"
   },
   "dependencies": {
     "@notionhq/client": "^5.35.2",
@@ -40,6 +43,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"

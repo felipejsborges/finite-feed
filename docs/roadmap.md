@@ -57,11 +57,12 @@ Server Actions accept direct POST requests, so a public deployment must be prote
 - [x] Rate-limit login attempts (in memory: 10 failures per IP and 100 overall per 15 minutes)
 - [x] Unit tests for cookie signing, the limiter and the env rules; E2E for sign-in, sign-out and blocked requests (the whole e2e suite now runs with a password)
 
-## M5: Easier onboarding (optional)
+## M5: Easier onboarding ✅
 
-- [ ] `pnpm notion:setup`: creates the database with the right schema under a page you choose (uses `NOTION_PROPERTIES`)
-- [ ] `pnpm notion:doctor`: checks the token, the database connection and the schema, and explains what's wrong
-- [ ] Screenshots in the README
+- [x] `pnpm notion:setup <page link>`: creates the database with the right schema (from `notion-schema.ts`) under a page you choose, plus a sample post
+- [x] `pnpm notion:doctor`: checks the token, the database connection and each property, reads the feed like the app does, and explains what's wrong
+- [x] Screenshots in the README (`pnpm screenshots` recaptures them)
+- [x] Found on the way: `Published` is required (the feed sorts by it); the Notion API version is pinned in code; `NOTION_DATABASE_ID` accepts a whole link
 
 ## M6: Deploy
 

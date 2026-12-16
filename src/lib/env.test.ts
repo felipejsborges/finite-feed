@@ -54,3 +54,19 @@ describe("auth settings", () => {
     expect(() => getServerEnv({ NOTION_TOKEN: "", NOTION_DATABASE_ID: "abc" })).toThrow(/NOTION_TOKEN is required/);
   });
 });
+
+describe("NOTION_DATABASE_ID", () => {
+  const id = "0123456789abcdef0123456789abcdef";
+
+  it("reads the ID from a pasted Notion link", () => {
+    const env = getServerEnv({
+      NOTION_TOKEN: "secret",
+      NOTION_DATABASE_ID: `https://www.notion.so/acme/${id}?v=fedcba9876543210fedcba9876543210`,
+    });
+    expect(env.NOTION_DATABASE_ID).toBe(id);
+  });
+
+  it("keeps a value without an ID as is, so Notion's answer explains it", () => {
+    expect(getServerEnv({ NOTION_TOKEN: "secret", NOTION_DATABASE_ID: "abc" }).NOTION_DATABASE_ID).toBe("abc");
+  });
+});

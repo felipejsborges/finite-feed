@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { parseNotionId } from "@/lib/posts/notion-id";
 
 const optionalString = z.string().trim().min(1).optional().catch(undefined);
 
@@ -9,8 +10,8 @@ const envSchema = z
     /** "notion" reads your Notion database; "demo" uses built-in sample posts held in memory. */
     FEED_BACKEND: z.enum(["notion", "demo"]).default("notion"),
     NOTION_TOKEN: optionalString,
-    /** The database ID from its Notion URL (the 32-character hex string). */
-    NOTION_DATABASE_ID: optionalString,
+    /** The database's 32-character ID, or its whole Notion link (the ID is read from it). */
+    NOTION_DATABASE_ID: optionalString.transform((value) => (value && parseNotionId(value)) ?? value),
     /** When set, every page and action requires signing in with this password. */
     APP_PASSWORD: optionalString,
     /** Random string (32+ characters) that signs session cookies. Required with APP_PASSWORD. */
