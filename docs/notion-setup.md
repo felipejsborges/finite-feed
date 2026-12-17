@@ -14,16 +14,20 @@ If you have the repository and ran `pnpm install`, the app can create the databa
 
 1. In the integration's settings, also give it **Insert content**.
 2. Put the token in `.env.local`: `NOTION_TOKEN=...`
-3. In Notion, choose the page that should hold the feed (or create one), click **•••** →
-   **Connections**, and add your integration.
-4. Run, with that page's link:
+3. Share the page that should hold the feed with the integration (create an empty one if you
+   like): in the integration's **Content access** tab, choose **Edit access** and pick the page.
+   Or, on the page in Notion, click **•••** → **Connections** and add your integration.
+4. Run:
 
    ```bash
-   pnpm notion:setup "https://www.notion.so/your-workspace/Your-Page-..."
+   pnpm notion:setup
    ```
 
-   It creates a "Feed" database (rename it with `--title`) with one sample post, and prints the
-   `NOTION_DATABASE_ID=...` line to add to `.env.local`. Then go to step 5.
+   It creates a "Feed" database (rename it with `--title`) with one sample post in the page you
+   shared, and prints the `NOTION_DATABASE_ID=...` line to add to `.env.local`. Then go to step 5.
+   If the integration can see several pages, it lists them: run it again with the link of the one
+   to use, `pnpm notion:setup "https://www.notion.so/..."`. It stops if `NOTION_DATABASE_ID` is
+   already set; add `--replace` to create a new database anyway.
 
 ## 2. Create the database
 

@@ -16,7 +16,7 @@ one person's topics, sources, branding or deployment details in code or defaults
 - `pnpm test src/lib/posts`: run one folder or file (Vitest; no `--`). `pnpm test:watch` for watch mode.
 - `pnpm test:e2e`: Playwright. Builds and serves the app on :3100 with the demo backend.
   In a sandbox without `playwright install`, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
-- `pnpm notion:doctor` checks a Notion setup from `.env.local`; `pnpm notion:setup <page link>` creates the database.
+- `pnpm notion:doctor` checks a Notion setup from `.env.local`; `pnpm notion:setup [page link]` creates the database.
   Scripts in `scripts/` are `.mts`, run with tsx and the `react-server` condition (so `server-only` imports work).
 - `pnpm build`: production build. Must succeed with **no** env vars set (Docker builds have no secrets).
 

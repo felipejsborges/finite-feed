@@ -1,4 +1,4 @@
-import type { Client, PropertyConfigurationRequest } from "@notionhq/client";
+import { isFullPage, type Client, type PropertyConfigurationRequest } from "@notionhq/client";
 import {
   NOTION_PROPERTIES,
   NOTION_PROPERTY_TYPES,
@@ -174,4 +174,46 @@ export async function createFeedDatabase(
   }
 
   return { id: database.id.replaceAll("-", ""), url: "url" in database ? database.url : null };
+}
+
+export interface SharedPage {
+  id: string;
+  title: string;
+  url: string | null;
+}
+
+/** Search pages one at a time; a few is plenty to find where the integration was given access. */
+const MAX_SEARCH_PAGES = 3;
+
+/**
+ * The pages shared with the integration: the top of what it can see, where the feed database
+ * can go. Pages inside those (access is inherited) and rows of databases are left out.
+ */
+export async function findSharedPages(client: Pick<Client, "search">): Promise<SharedPage[]> {
+  const pages = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < MAX_SEARCH_PAGES; i++) {
+    const response = await client.search({
+      filter: { property: "object", value: "page" },
+      page_size: 100,
+      ...(cursor ? { start_cursor: cursor } : {}),
+    });
+    pages.push(...response.results.filter(isFullPage).filter((page) => !page.in_trash));
+    if (!response.has_more || !response.next_cursor) break;
+    cursor = response.next_cursor;
+  }
+
+  const seen = new Set(pages.map((page) => page.id));
+  return pages
+    .filter(({ parent }) => {
+      if (parent.type === "workspace") return true;
+      if (parent.type === "page_id") return !seen.has(parent.page_id);
+      if (parent.type === "block_id") return !seen.has(parent.block_id);
+      return false; // a row of a database
+    })
+    .map((page) => {
+      const title = Object.values(page.properties).find((property) => property.type === "title");
+      const text = title?.type === "title" ? title.title.map((part) => part.plain_text).join("") : "";
+      return { id: page.id.replaceAll("-", ""), title: text.trim() || "Untitled", url: page.url ?? null };
+    });
 }

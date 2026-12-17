@@ -83,6 +83,7 @@ Migration: existing Notion databases need a **Text** property named `Notes` to s
 - [x] Write the deployment prompt for an AI agent on the server (`docs/deploy-with-an-agent.md`): the human steps, a prompt that keeps secrets out of the chat, and the checks after
 - [x] `GET /api/health` (public, no Notion call) and a Docker health check
 - [x] Notion tools without Node.js on the server: `docker compose run --rm notion notion:doctor`
+- [x] The agent prompt covers everything after creating the Notion integration: the domain (DNS when the agent can manage it, else the server's own hostname or `sslip.io`), secrets, and the database. `notion:setup` needs no link (it finds the page shared with the integration) and won't create a second database by accident
 - [ ] Deploy with Docker Compose behind HTTPS on the VPS
 - [ ] Smoke test in production: open the feed, give a verdict, see it in Notion
 

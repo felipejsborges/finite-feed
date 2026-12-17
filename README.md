@@ -45,7 +45,7 @@ Open <http://localhost:3000>. The demo backend keeps sample posts in memory.
 ## Use your Notion database
 
 1. Follow [`docs/notion-setup.md`](docs/notion-setup.md) to create the integration and the
-   database (or let `pnpm notion:setup <page link>` create the database).
+   database (or let `pnpm notion:setup` create the database).
 2. `cp .env.example .env.local` and fill in `NOTION_TOKEN` and `NOTION_DATABASE_ID`.
 3. `pnpm notion:doctor` checks the setup and says what to fix.
 4. `pnpm dev`
@@ -80,7 +80,7 @@ has a prompt for it.
 | `pnpm test:e2e`  | Playwright end-to-end tests on the demo backend     |
 | `pnpm build`     | Production build (then `pnpm start:standalone`)     |
 | `pnpm notion:doctor` | Check the Notion token, database and properties |
-| `pnpm notion:setup <page link>` | Create the Notion database under a page |
+| `pnpm notion:setup`  | Create the Notion database in the page shared with your integration |
 | `pnpm screenshots` | Recapture the README screenshots (with `FEED_BACKEND=demo pnpm dev` running) |
 
 Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4,

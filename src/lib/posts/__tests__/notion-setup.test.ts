@@ -10,6 +10,7 @@ import {
   checkSchema,
   createFeedDatabase,
   databaseProperties,
+  findSharedPages,
   PROPERTY_TYPE_LABELS,
   type SchemaProperty,
 } from "../notion-setup";
@@ -139,5 +140,56 @@ describe("createFeedDatabase", () => {
     expect(client.pages.create).toHaveBeenCalledWith(
       expect.objectContaining({ parent: { type: "data_source_id", data_source_id: "ds-1" } }),
     );
+  });
+});
+
+function page(id: string, parent: Record<string, unknown>, title = id, extra: Record<string, unknown> = {}) {
+  return {
+    object: "page",
+    id,
+    url: `https://www.notion.so/${id}`,
+    parent,
+    in_trash: false,
+    properties: { title: { id: "title", type: "title", title: [{ plain_text: title }] } },
+    ...extra,
+  };
+}
+
+describe("findSharedPages", () => {
+  it("returns the pages shared with the integration, not the pages inside them or database rows", async () => {
+    const client = {
+      search: vi.fn().mockResolvedValue({
+        results: [
+          page("aaaa-1", { type: "workspace", workspace: true }, "Reading"),
+          page("bbbb-2", { type: "page_id", page_id: "aaaa-1" }, "Inside reading"),
+          page("cccc-3", { type: "page_id", page_id: "not-shared" }, "Shared subpage"),
+          page("dddd-4", { type: "data_source_id", data_source_id: "ds" }, "A row"),
+          page("eeee-5", { type: "workspace", workspace: true }, "Deleted", { in_trash: true }),
+        ],
+        has_more: false,
+        next_cursor: null,
+      }),
+    };
+
+    expect(await findSharedPages(client as never)).toEqual([
+      { id: "aaaa1", title: "Reading", url: "https://www.notion.so/aaaa-1" },
+      { id: "cccc3", title: "Shared subpage", url: "https://www.notion.so/cccc-3" },
+    ]);
+    expect(client.search).toHaveBeenCalledWith(
+      expect.objectContaining({ filter: { property: "object", value: "page" } }),
+    );
+  });
+
+  it("follows the next page of results, up to a limit", async () => {
+    const search = vi.fn().mockImplementation(async ({ start_cursor }: { start_cursor?: string }) => ({
+      results: [page(`p-${start_cursor ?? "0"}`, { type: "workspace", workspace: true }, "", {})],
+      has_more: true,
+      next_cursor: `${Number(start_cursor ?? 0) + 1}`,
+    }));
+
+    const pages = await findSharedPages({ search } as never);
+
+    expect(search).toHaveBeenCalledTimes(3);
+    expect(pages.map((p) => p.id)).toEqual(["p0", "p1", "p2"]);
   });
 });

@@ -33,10 +33,11 @@ The server needs no Node.js: the `notion` service in `compose.yaml` runs the set
 container, with the same `.env`.
 
 ```bash
-docker compose run --rm notion notion:setup "<link to a Notion page>"   # create the database
-docker compose run --rm notion notion:doctor                            # check the setup
+docker compose run --rm notion notion:setup    # create the database in the page shared with the integration
+docker compose run --rm notion notion:doctor   # check the setup
 ```
 
+See [`notion-setup.md`](notion-setup.md) for sharing a page with the integration.
 `notion:setup` prints a `NOTION_DATABASE_ID=...` line: add it to `.env`, then run
 `docker compose up -d` again.
 
