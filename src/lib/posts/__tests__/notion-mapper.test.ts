@@ -17,6 +17,7 @@ describe("pageToPost", () => {
       status: "unread",
       reviewedAt: null,
       note: null,
+      editUrl: "https://www.notion.so/page-1",
     });
   });
 

@@ -82,6 +82,7 @@ Migration: existing Notion databases need a **Text** property named `Notes` to s
 
 - [x] Links on the card: the `URL` and any further links, written out (host and path) under the title, in the feed and the Library. Further links come from an optional `Links` text property (one per line, or text linked in Notion). Web addresses in summaries are clickable
 - [x] Only http(s) links are shown; a bare `example.com` gets `https://`
+- [x] **Open in Notion** on every card (Notion backend): the post's own page, to read or edit it. No extra API calls: the query already returns the page's address
 
 Migration: to list several links, add a **Text** property named `Links` (optional; `pnpm notion:doctor` reports it).
 

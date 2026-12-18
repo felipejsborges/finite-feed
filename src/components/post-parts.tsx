@@ -3,11 +3,13 @@ import { formatPostDate, sourceLabel } from "@/lib/posts/format";
 import { linkLabel, postLinks, splitLinks } from "@/lib/posts/links";
 import type { Post } from "@/lib/posts/types";
 
-/** Source and publication date, e.g. "Example Blog  Dec 16, 2026". */
+const LINK_FOCUS = "rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+
+/** Source and publication date, e.g. "Example Blog  Dec 16, 2026", and a link to the post in Notion. */
 export function PostMeta({ post }: { post: Post }) {
   const source = sourceLabel(post);
   const date = formatPostDate(post.publishedAt);
-  if (!source && !date) return null;
+  if (!source && !date && !post.editUrl) return null;
   return (
     <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
       {source ? <span className="font-semibold">{source}</span> : null}
@@ -15,6 +17,16 @@ export function PostMeta({ post }: { post: Post }) {
         <time dateTime={post.publishedAt ?? undefined} className="text-muted-foreground">
           {date}
         </time>
+      ) : null}
+      {post.editUrl ? (
+        <a
+          href={post.editUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`ml-auto text-primary underline-offset-4 hover:underline ${LINK_FOCUS}`}
+        >
+          Open in Notion
+        </a>
       ) : null}
     </p>
   );
@@ -39,8 +51,6 @@ export function PostTitle({ post, id }: { post: Post; id: string }) {
     </h2>
   );
 }
-
-const LINK_FOCUS = "rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** Every link of the post, written out (host and path), each opening in a new tab. */
 export function PostLinks({ post }: { post: Pick<Post, "url" | "links"> }) {

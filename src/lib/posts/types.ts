@@ -31,6 +31,8 @@ export interface Post {
   status: PostStatus;
   /** ISO 8601 date-time the verdict was given. Null while unread. */
   reviewedAt: string | null;
+  /** Where the post itself can be opened and edited (its Notion page). Null when the backend has none. */
+  editUrl: string | null;
   /** The reader's own note on the post: an idea, or something to consider later. */
   note: string | null;
 }

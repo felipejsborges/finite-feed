@@ -80,6 +80,7 @@ export function pageToPost(page: PageObjectResponse): Post {
     status: statusFromOption(status?.select?.name),
     reviewedAt: reviewed?.date?.start ?? null,
     note: emptyToNull(notes && plainText(notes.rich_text)),
+    editUrl: emptyToNull(page.url),
   };
 }
 

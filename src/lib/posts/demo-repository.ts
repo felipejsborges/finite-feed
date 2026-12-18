@@ -8,6 +8,7 @@ function seed(): Post[] {
     status: "unread",
     reviewedAt: null,
     note: null,
+    editUrl: null,
   } satisfies Partial<Post>;
   return [
     {

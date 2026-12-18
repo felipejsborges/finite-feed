@@ -15,6 +15,7 @@ const post = (id: string, publishedAt: string): Post => ({
   status: "unread",
   reviewedAt: null,
   note: null,
+  editUrl: null,
 });
 
 function repo() {
