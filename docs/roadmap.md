@@ -78,6 +78,13 @@ From trying the demo in Codespaces.
 Migration: existing Notion databases need a **Text** property named `Notes` to save notes
 (`pnpm notion:doctor` reports it; new databases from `pnpm notion:setup` have it).
 
+## Feedback round 2
+
+- [x] Links on the card: the `URL` and any further links, written out (host and path) under the title, in the feed and the Library. Further links come from an optional `Links` text property (one per line, or text linked in Notion). Web addresses in summaries are clickable
+- [x] Only http(s) links are shown; a bare `example.com` gets `https://`
+
+Migration: to list several links, add a **Text** property named `Links` (optional; `pnpm notion:doctor` reports it).
+
 ## M6: Deploy
 
 - [x] Write the deployment prompt for an AI agent on the server (`docs/deploy-with-an-agent.md`): the human steps, a prompt that keeps secrets out of the chat, and the checks after

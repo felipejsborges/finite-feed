@@ -6,6 +6,7 @@ const post = (id: string, publishedAt: string): Post => ({
   id,
   title: id,
   url: null,
+  links: [],
   summary: null,
   source: null,
   tags: [],

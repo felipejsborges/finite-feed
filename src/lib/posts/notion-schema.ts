@@ -13,6 +13,7 @@ export const NOTION_API_VERSION = "2025-09-03";
 export const NOTION_PROPERTIES = {
   title: "Title", // title
   url: "URL", // url
+  links: "Links", // rich_text: more links, one per line (any text with links works)
   summary: "Summary", // rich_text
   source: "Source", // select
   tags: "Tags", // multi_select
@@ -30,6 +31,7 @@ export type NotionPropertyType = "title" | "url" | "rich_text" | "select" | "mul
 export const NOTION_PROPERTY_TYPES: Record<NotionPropertyKey, NotionPropertyType> = {
   title: "title",
   url: "url",
+  links: "rich_text",
   summary: "rich_text",
   source: "select",
   tags: "multi_select",

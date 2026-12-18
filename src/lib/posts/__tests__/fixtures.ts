@@ -33,6 +33,7 @@ export function notionPage(overrides: PageOverrides = {}): PageObjectResponse {
     properties: {
       Title: { id: "title", type: "title", title: richText("Hello world") },
       URL: { id: "u", type: "url", url: "https://example.com/post" },
+      Links: { id: "l", type: "rich_text", rich_text: [] },
       Summary: { id: "s", type: "rich_text", rich_text: richText("A short summary") },
       Source: { id: "src", type: "select", select: { id: "1", name: "Example Blog", color: "default" } },
       Tags: {

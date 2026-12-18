@@ -3,6 +3,7 @@ import type { Post, PostList, PostRepository, Verdict } from "./types";
 function seed(): Post[] {
   const base = {
     url: null,
+    links: [],
     imageUrl: null,
     status: "unread",
     reviewedAt: null,
@@ -25,8 +26,9 @@ function seed(): Post[] {
       id: "demo-2",
       title: "Connect your Notion database",
       summary:
-        "Set FEED_BACKEND=notion, NOTION_TOKEN and NOTION_DATABASE_ID to read your own posts. See docs/notion-setup.md.",
+        "Set FEED_BACKEND=notion, NOTION_TOKEN and NOTION_DATABASE_ID to read your own posts. See docs/notion-setup.md. Create the token at https://www.notion.so/profile/integrations.",
       url: "https://developers.notion.com/",
+      links: ["https://www.notion.so/profile/integrations", "https://developers.notion.com/reference/intro"],
       source: "Docs",
       tags: ["setup", "notion"],
       publishedAt: "2026-12-15",

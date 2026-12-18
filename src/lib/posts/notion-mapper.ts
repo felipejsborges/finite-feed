@@ -1,4 +1,5 @@
 import type { PageObjectResponse } from "@notionhq/client";
+import { findLinks } from "./links";
 import { NOTION_PROPERTIES as P, NOTION_STATUS_OPTIONS, NOTION_TEXT_CHUNK } from "./notion-schema";
 import type { Post, PostStatus, Verdict } from "./types";
 
@@ -36,6 +37,12 @@ function coverUrl(page: PageObjectResponse): string | null {
   return null;
 }
 
+/** Links typed into the text, and text linked in Notion (a link or a page mention), in order. */
+function linksFromRichText(items: Array<{ plain_text: string; href: string | null }>): string[] {
+  const found = items.flatMap((item) => findLinks(item.href ? `${item.href} ${item.plain_text}` : item.plain_text));
+  return [...new Set(found)];
+}
+
 const verdictByOption = new Map<string, Verdict>(
   Object.entries(NOTION_STATUS_OPTIONS).map(([verdict, option]) => [
     option.toLowerCase(),
@@ -50,6 +57,7 @@ export function statusFromOption(optionName: string | null | undefined): PostSta
 
 export function pageToPost(page: PageObjectResponse): Post {
   const title = prop(page, P.title, "title");
+  const links = prop(page, P.links, "rich_text");
   const summary = prop(page, P.summary, "rich_text");
   const source = prop(page, P.source, "select");
   const tags = prop(page, P.tags, "multi_select");
@@ -63,6 +71,7 @@ export function pageToPost(page: PageObjectResponse): Post {
     id: page.id,
     title: emptyToNull(title && plainText(title.title)) ?? "Untitled",
     url: emptyToNull(prop(page, P.url, "url")?.url),
+    links: links ? linksFromRichText(links.rich_text) : [],
     summary: emptyToNull(summary && plainText(summary.rich_text)),
     source: emptyToNull(source?.select?.name),
     tags: tags?.multi_select.map((tag) => tag.name) ?? [],

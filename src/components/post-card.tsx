@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type ReactNode } from "react";
-import { PostMeta, PostTags, PostTitle, READING_TEXT } from "@/components/post-parts";
+import { LinkedText, PostLinks, PostMeta, PostTags, PostTitle, READING_TEXT } from "@/components/post-parts";
 import { PostNote } from "@/components/post-note";
 import { Button } from "@/components/ui/button";
 import { useOverflows } from "@/components/use-overflows";
@@ -29,9 +29,10 @@ export function PostCard({ post, label, actions }: PostCardProps) {
         {label ? <p className="text-sm font-medium text-primary">{label}</p> : null}
         <PostMeta post={post} />
         <PostTitle post={post} id={titleId} />
+        <PostLinks post={post} />
         {post.summary ? (
           <p ref={summaryRef} id={summaryId} className={`${READING_TEXT} ${expanded ? "" : "line-clamp-3"}`}>
-            {post.summary}
+            <LinkedText text={post.summary} />
           </p>
         ) : null}
         <PostTags post={post} />

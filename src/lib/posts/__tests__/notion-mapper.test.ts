@@ -8,6 +8,7 @@ describe("pageToPost", () => {
       id: "page-1",
       title: "Hello world",
       url: "https://example.com/post",
+      links: [],
       summary: "A short summary",
       source: "Example Blog",
       tags: ["ai", "web"],
@@ -26,13 +27,36 @@ describe("pageToPost", () => {
     expect(pageToPost(page).note).toBe("Idea: try it");
   });
 
+  it("reads links typed in the Links text, and text linked in Notion", () => {
+    const linked = {
+      ...richText("the discussion")[0],
+      text: { content: "the discussion", link: { url: "https://forum.example/t/1" } },
+      href: "https://forum.example/t/1",
+    };
+    const page = notionPage({
+      properties: {
+        Links: {
+          id: "l",
+          type: "rich_text",
+          rich_text: [
+            ...richText("https://github.com/example/repo\nexample.org/paper.pdf (not a link)\nSee "),
+            linked,
+            ...richText(", and https://github.com/example/repo again."),
+          ],
+        },
+      },
+    });
+    expect(pageToPost(page).links).toEqual(["https://github.com/example/repo", "https://forum.example/t/1"]);
+  });
+
   it("tolerates missing and mistyped optional properties", () => {
     const page = notionPage({
-      properties: { Summary: undefined, Tags: undefined, Source: { id: "s", type: "rich_text", rich_text: [] } },
+      properties: { Summary: undefined, Tags: undefined, Links: undefined, Source: { id: "s", type: "rich_text", rich_text: [] } },
     });
     const post = pageToPost(page);
     expect(post.summary).toBeNull();
     expect(post.tags).toEqual([]);
+    expect(post.links).toEqual([]);
     expect(post.source).toBeNull();
   });
 

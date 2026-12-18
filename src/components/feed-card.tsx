@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { Paragraphs, PostMeta, PostTags, PostTitle } from "@/components/post-parts";
+import { Paragraphs, PostLinks, PostMeta, PostTags, PostTitle } from "@/components/post-parts";
 import { PostNote } from "@/components/post-note";
 import { Button } from "@/components/ui/button";
 import { useOverflows } from "@/components/use-overflows";
@@ -55,6 +55,7 @@ export function FeedCard({ post, choices, onChoose }: FeedCardProps) {
         >
           <PostMeta post={post} />
           <PostTitle post={post} id={titleId} />
+          <PostLinks post={post} />
           {post.summary ? <Paragraphs text={post.summary} /> : null}
           <PostTags post={post} />
         </div>

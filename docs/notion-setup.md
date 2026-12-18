@@ -38,6 +38,7 @@ Names and types must match exactly; they are defined in `src/lib/posts/notion-sc
 | ------------- | ------------ | -------- | ----------------------------------------------------------- |
 | `Title`       | Title        | yes      | Rename the default "Name" column to `Title`.                |
 | `URL`         | URL          | no       | Link to the original content.                               |
+| `Links`       | Text         | no       | More links (sources, references), one per line.             |
 | `Summary`     | Text         | no       | A few lines shown on the card.                              |
 | `Source`      | Select       | no       | e.g. the blog or newsletter name.                           |
 | `Tags`        | Multi-select | no       |                                                             |
@@ -48,6 +49,9 @@ Names and types must match exactly; they are defined in `src/lib/posts/notion-sc
 | `Notes`       | Text         | no       | Your notes on a post, written in the app. Needed to save notes. |
 
 Optional properties can be left out; the app shows nothing for them.
+
+Cards list the `URL` and every web address in `Links` (typed out, or text you linked in Notion),
+and turn web addresses in `Summary` into links.
 
 ## 3. Connect the integration to the database
 

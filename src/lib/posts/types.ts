@@ -18,7 +18,10 @@ export function isVerdict(value: unknown): value is Verdict {
 export interface Post {
   id: string;
   title: string;
+  /** The main link: the original content. The title opens it. */
   url: string | null;
+  /** Further links (sources, references, discussion), as written; see `postLinks()` in links.ts. */
+  links: string[];
   summary: string | null;
   source: string | null;
   tags: string[];

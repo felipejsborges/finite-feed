@@ -1,4 +1,6 @@
+import { ExternalLinkIcon } from "lucide-react";
 import { formatPostDate, sourceLabel } from "@/lib/posts/format";
+import { linkLabel, postLinks, splitLinks } from "@/lib/posts/links";
 import type { Post } from "@/lib/posts/types";
 
 /** Source and publication date, e.g. "Example Blog  Dec 16, 2026". */
@@ -38,6 +40,51 @@ export function PostTitle({ post, id }: { post: Post; id: string }) {
   );
 }
 
+const LINK_FOCUS = "rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+
+/** Every link of the post, written out (host and path), each opening in a new tab. */
+export function PostLinks({ post }: { post: Pick<Post, "url" | "links"> }) {
+  const links = postLinks(post);
+  if (links.length === 0) return null;
+  return (
+    <ul aria-label="Links" className="flex min-w-0 flex-col gap-1 text-sm">
+      {links.map((href) => (
+        <li key={href} className="min-w-0">
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={href}
+            className={`inline-flex max-w-full items-center gap-1.5 text-primary underline-offset-4 hover:underline ${LINK_FOCUS}`}
+          >
+            <ExternalLinkIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            <span className="truncate">{linkLabel(href)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Text with its web addresses turned into links. */
+export function LinkedText({ text }: { text: string }) {
+  return splitLinks(text).map((part, index) =>
+    part.href ? (
+      <a
+        key={index}
+        href={part.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`break-all text-primary underline underline-offset-4 ${LINK_FOCUS}`}
+      >
+        {part.text}
+      </a>
+    ) : (
+      part.text
+    ),
+  );
+}
+
 export function PostTags({ post }: { post: Post }) {
   if (post.tags.length === 0) return null;
   return (
@@ -63,7 +110,7 @@ export function Paragraphs({ text }: { text: string }) {
         .filter((paragraph) => paragraph.trim())
         .map((paragraph, index) => (
           <p key={index} className={READING_TEXT}>
-            {paragraph.trim()}
+            <LinkedText text={paragraph.trim()} />
           </p>
         ))}
     </div>

@@ -75,6 +75,27 @@ test.describe("feed", () => {
     await expect(fullText).toHaveCount(0);
   });
 
+  test("shows every link of a post, and links in its text", async ({ page }) => {
+    await page.goto("/");
+    await markAsRead(page, "Welcome to Finite Feed");
+
+    const card = post(page, "Connect your Notion database");
+    const links = card.getByRole("list", { name: "Links" }).getByRole("link");
+    await expect(links).toHaveText([
+      "developers.notion.com",
+      "notion.so/profile/integrations",
+      "developers.notion.com/reference/intro",
+    ]);
+    await expect(links.first()).toHaveAttribute("href", "https://developers.notion.com/");
+    await expect(links.first()).toHaveAttribute("target", "_blank");
+    await expect(links.first()).toBeInViewport();
+
+    await expect(card.getByRole("link", { name: "https://www.notion.so/profile/integrations" })).toHaveAttribute(
+      "href",
+      "https://www.notion.so/profile/integrations",
+    );
+  });
+
   test("the feed ends", async ({ page }) => {
     await page.goto("/");
     for (const title of [
